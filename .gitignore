@@ -1,0 +1,13 @@
+# Identifiants de la base : ne jamais envoyer sur GitHub (chacun a le sien)
+config.php
+
+# Données 3D (trop lourdes) : à garder en local
+*.zip
+*.obj
+*.glb
+Données 3D corps humain/
+
+# Fichiers de l'éditeur et du système
+.vscode/
+Thumbs.db
+.DS_Store
