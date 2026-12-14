@@ -1,0 +1,186 @@
+<?php
+// init.php : à inclure en tout premier dans chaque page et chaque script d'API.
+// Propriétaire : Julian · socle commun (session, classes, liens, sécurité) · rendu §5.7
+
+// COMMIT-DEBUT J1-JU1 · Socle : configuration, session sécurisée, autoload, url(), e(), CSRF, JSON
+// ---------- Configuration ----------
+define('RACINE', dirname(__DIR__));
+if (!is_file(RACINE . '/config.php')) {
+    http_response_code(500);
+    exit('Configuration manquante : copiez config.exemple.php en config.php (voir README.md).');
+}
+$GLOBALS['config'] = require RACINE . '/config.php';
+
+function config(string $cle, $defaut = null)
+{
+    return $GLOBALS['config'][$cle] ?? $defaut;
+}
+
+// En ligne, les erreurs PHP ne doivent jamais s'afficher (elles révèlent des chemins et du code).
+$enDev = config('env', 'prod') === 'dev';
+error_reporting(E_ALL);
+ini_set('display_errors', $enDev ? '1' : '0');
+
+// ---------- Chargement automatique des classes ----------
+// « new Structure() » charge src/Structure.php au premier usage. Une classe pas encore écrite
+// ne casse que la page qui s'en sert, pas tout le site.
+spl_autoload_register(function (string $classe): void {
+    $fichier = RACINE . '/src/' . basename($classe) . '.php';
+    if (is_file($fichier)) {
+        require $fichier;
+    }
+});
+
+// ---------- Session sécurisée ----------
+$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['SERVER_PORT'] ?? '') == 443;
+ini_set('session.use_strict_mode', '1');     // refuse un identifiant de session inventé
+ini_set('session.use_only_cookies', '1');    // jamais d'identifiant dans l'URL
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path' => (config('base_url') ?: '') . '/',
+    'httponly' => true,                      // le JavaScript ne lit pas le cookie de session
+    'samesite' => 'Lax',                     // le cookie n'est pas envoyé par un formulaire d'un autre site
+    'secure' => $https,
+]);
+session_name('insideout');
+session_start();
+// Expiration après 2 heures sans activité.
+if (isset($_SESSION['derniere_activite']) && time() - $_SESSION['derniere_activite'] > 7200) {
+    $_SESSION = [];
+    session_regenerate_id(true);
+}
+$_SESSION['derniere_activite'] = time();
+
+// ---------- Liens et affichage ----------
+/** Adresse d'une page ou d'un fichier du site, qu'il soit dans un sous-dossier (local) ou à la racine (en ligne). */
+function url(string $chemin = ''): string
+{
+    return rtrim((string) config('base_url', ''), '/') . '/' . ltrim($chemin, '/');
+}
+
+/** Échappe un texte avant de l'afficher dans le HTML (protection contre le XSS). */
+function e(?string $texte): string
+{
+    return htmlspecialchars((string) $texte, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+// ---------- Préférences du visiteur ----------
+// Valeurs permises et valeurs par défaut (règle 1 : sans réponse, curieux et découverte).
+const PREFERENCES = [
+    'profil' => [['sportif', 'etudiant', 'curieux'], 'curieux'],
+    'niveau' => [['decouverte', 'detaille'], 'decouverte'],
+    'duree'  => [['courte', 'moyenne', 'longue'], null],
+    'theme'  => [['clair', 'sombre'], null],
+    'corps'  => [['homme', 'femme'], 'homme'],
+];
+
+/**
+ * Une préférence du visiteur : d'abord celle demandée dans l'adresse (?profil=sportif),
+ * puis celle gardée en session, sinon la valeur par défaut. Une valeur inconnue est ignorée.
+ */
+function preference(string $cle): ?string
+{
+    [$permises, $defaut] = PREFERENCES[$cle];
+    foreach ([$_GET[$cle] ?? null, $_SESSION['prefs'][$cle] ?? null] as $valeur) {
+        if (in_array($valeur, $permises, true)) {
+            return $valeur;
+        }
+    }
+    return $defaut;
+}
+
+// ---------- Jeton CSRF ----------
+/** Jeton aléatoire gardé en session ; il est placé dans une balise <meta> et renvoyé par fetch. */
+function jeton_csrf(): string
+{
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+
+/** Vrai si la requête porte le bon jeton (en-tête X-CSRF-Token ou champ « csrf »). */
+function csrf_valide(): bool
+{
+    $recu = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrf'] ?? '');
+    // hash_equals compare en temps constant : on ne peut pas deviner le jeton caractère par caractère.
+    return is_string($recu) && !empty($_SESSION['csrf']) && hash_equals($_SESSION['csrf'], $recu);
+}
+
+// ---------- Réponses JSON de l'API ----------
+// Succès : {"ok": true, "data": …} ; erreur : {"ok": false, "erreur": "message lisible"} (rendu §5.6).
+function repondre_json($donnees, int $code = 200): void
+{
+    http_response_code($code);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['ok' => true, 'data' => $donnees], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+/**
+ * Comme repondre_json(), avec en-têtes de cache (éco-conception) : l'empreinte ETag du contenu
+ * permet de répondre 304 sans corps si le navigateur a déjà la même version.
+ * $portee « public » : réponse identique pour tous ; « private » : elle dépend de la session.
+ */
+function repondre_json_cache($donnees, int $dureeSecondes, string $portee = 'public'): void
+{
+    $corps = json_encode(['ok' => true, 'data' => $donnees], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $etag = '"' . md5($corps) . '"';
+    // La session ajoute d'office des en-têtes « pas de cache » : on les retire ici.
+    header_remove('Expires');
+    header_remove('Pragma');
+    header('Cache-Control: ' . $portee . ', max-age=' . $dureeSecondes . ', must-revalidate');
+    header('ETag: ' . $etag);
+    if (trim($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $etag) {
+        http_response_code(304);
+        exit;
+    }
+    header('Content-Type: application/json; charset=utf-8');
+    echo $corps;
+    exit;
+}
+
+/** Erreur JSON ; $champs donne les erreurs par champ d'un formulaire. */
+function erreur_json(string $message, int $code = 400, array $champs = []): void
+{
+    http_response_code($code);
+    header('Content-Type: application/json; charset=utf-8');
+    $corps = ['ok' => false, 'erreur' => $message];
+    if ($champs) {
+        $corps['champs'] = $champs;
+    }
+    echo json_encode($corps, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+/** Données envoyées par fetch en JSON (POST, PUT, DELETE) ; à défaut, celles d'un formulaire classique. */
+function lire_json(): array
+{
+    $donnees = json_decode((string) file_get_contents('php://input'), true);
+    return is_array($donnees) ? $donnees : $_POST;
+}
+
+/**
+ * À appeler en tête de chaque script d'API : renvoie la méthode HTTP et refuse
+ * toute requête qui modifie des données sans le jeton CSRF (403).
+ */
+function methode_api(): string
+{
+    $methode = $_SERVER['REQUEST_METHOD'];
+    if (in_array($methode, ['POST', 'PUT', 'DELETE'], true) && !csrf_valide()) {
+        erreur_json('Jeton de sécurité absent ou expiré. Rechargez la page.', 403);
+    }
+    return $methode;
+}
+
+// Une erreur imprévue ne doit jamais afficher de détail technique en ligne.
+set_exception_handler(function (Throwable $erreur) use ($enDev): void {
+    error_log((string) $erreur);
+    $message = $enDev ? $erreur->getMessage() : 'Erreur interne. Réessayez plus tard.';
+    if (str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/api/')) {
+        erreur_json($message, 500);
+    }
+    http_response_code(500);
+    echo '<p role="alert">' . e($message) . '</p>';
+});
+// COMMIT-FIN J1-JU1
