@@ -1,0 +1,97 @@
+/* assets/css/admin.css : mise en page de l'administration (barre latérale bleu nuit, en-tête mobile).
+   Propriétaire : Manon · écrans 06, 07, 10, 11, M7, M8 · A1 à A6
+   S'appuie sur les jetons de base.css ; la barre latérale reste sombre dans les deux thèmes. */
+
+/* COMMIT-DEBUT J1 · Cadre de l'administration : barre latérale et en-tête mobile */
+.admin__cadre {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+/* Barre latérale : bleu de la maquette (écran 10) dans les deux thèmes, texte blanc (contraste ≥ 7:1). */
+.admin__barre {
+  --barre-fond: #173A8A;
+  --barre-texte: #E8EDF5;
+  --barre-actif: #2D52AD;
+  background: var(--barre-fond);
+  color: var(--barre-texte);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.admin__haut { display: flex; align-items: center; gap: 12px; }
+.admin__logo img { display: block; height: 31px; width: auto; }
+.admin__titre-mobile { display: none; margin: 0; }
+.admin__menu-bouton { display: none; }
+
+.admin__menu { display: flex; flex-direction: column; justify-content: space-between; flex: 1; }
+.admin__menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.admin__menu a,
+.admin__lien {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: var(--rayon-petit);
+  color: var(--barre-texte);
+  text-decoration: none;
+  font: inherit;
+  background: none;
+  border: 0;
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+}
+.admin__menu a:hover,
+.admin__lien:hover { background: rgba(255, 255, 255, .08); }
+.admin__menu a[aria-current="page"] { background: var(--barre-actif); color: #FFFFFF; font-weight: 600; }
+.admin__menu a:focus-visible,
+.admin__lien:focus-visible,
+.admin__barre .bouton:focus-visible { outline-color: #7EA6F2; }
+.admin__menu-bas { border-top: 1px solid rgba(255, 255, 255, .16); padding-top: 12px; }
+.admin__compte {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+  opacity: .9;
+}
+
+.admin__contenu {
+  padding: 32px 40px 64px;
+  max-width: 1400px;
+  width: 100%;
+}
+.admin__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.admin__entete h1 { font-size: 40px; margin: 0 0 4px; }
+.admin__entete p { margin: 0; }
+
+/* Mobile (écrans M7, M8) : barre du haut « ADMINISTRATION / titre » et menu déroulant. */
+@media (max-width: 860px) {
+  .admin__cadre { grid-template-columns: 1fr; }
+  .admin__barre { position: sticky; height: auto; padding: 12px 16px; gap: 0; z-index: 20; }
+  .admin__logo { display: none; }
+  .admin__titre-mobile { display: grid; flex: 1; font-weight: 600; }
+  .admin__titre-mobile .surtitre { color: #A9B4C6; }
+  .admin__menu-bouton { display: inline-flex; color: var(--barre-texte); border-color: rgba(255, 255, 255, .3); background: transparent; }
+  .admin__menu { display: none; padding-top: 12px; }
+  .admin__menu.est-ouvert { display: flex; }
+  .admin__contenu { padding: 24px 16px 48px; }
+  .admin__entete h1 { font-size: 28px; }
+}
+/* COMMIT-FIN J1 */
