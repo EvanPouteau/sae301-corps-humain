@@ -19,4 +19,3 @@ return [
     'env'      => 'dev',
 ];
 // COMMIT-FIN J1-EV1
-?>
