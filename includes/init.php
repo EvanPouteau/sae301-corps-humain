@@ -184,3 +184,41 @@ set_exception_handler(function (Throwable $erreur) use ($enDev): void {
     echo '<p role="alert">' . e($message) . '</p>';
 });
 // COMMIT-FIN J1-JU1
+// COMMIT-DEBUT J1-JU2 · Icônes SVG (sprite auto-hébergé)
+/** Icône du sprite assets/svg/icones.svg (dessins d'après Material Symbols, trait 2 px, grille 24 px). Décorative : le texte voisin donne le sens. */
+function icone(string $nom, string $classe = ''): string
+{
+    return '<svg class="icone ' . e($classe) . '" aria-hidden="true" focusable="false"><use href="'
+        . e(url('assets/svg/icones.svg')) . '#' . e($nom) . '"></use></svg>';
+}
+
+/** Libellés de l'interface (onglet « Textes interface ») utilisés à plusieurs endroits. */
+const LIBELLES = [
+    'calque' => ['squelette' => 'Squelette', 'muscles' => 'Muscles', 'organes' => 'Organes', 'systeme_nerveux' => 'Système nerveux'],
+    'profil' => ['sportif' => 'Sportif', 'etudiant' => 'Étudiant', 'curieux' => 'Curieux'],
+    'niveau' => ['decouverte' => 'Découverte', 'detaille' => 'Détaillé'],
+    'duree'  => ['courte' => '15 min', 'moyenne' => '30 min', 'longue' => '60 min'],
+];
+
+/** Pictogramme de chaque calque (jamais la couleur seule : couleur + libellé + pictogramme). */
+const PICTOS_CALQUE = ['squelette' => 'os', 'muscles' => 'muscle', 'organes' => 'organe', 'systeme_nerveux' => 'nerf'];
+
+/**
+ * Badge de statut de la charte : couleur, pictogramme et libellé (règle 13).
+ * Statuts de la base : publie, officiel, en_attente, refuse, accepte, signale, prive.
+ */
+function badge_statut(string $statut): string
+{
+    $statuts = [
+        'publie' => ['valide', 'coche', 'Validé'],
+        'accepte' => ['valide', 'coche', 'Validé'],
+        'officiel' => ['valide', 'coche', 'Officiel'],
+        'en_attente' => ['examiner', 'horloge', 'À examiner'],
+        'signale' => ['signale', 'alerte', 'Signalé'],
+        'refuse' => ['refuse', 'croix', 'Refusé'],
+        'prive' => ['prive', 'cadenas', 'Privé'],
+    ];
+    [$classe, $picto, $libelle] = $statuts[$statut] ?? ['prive', 'info', $statut];
+    return '<span class="badge badge--' . $classe . '">' . icone($picto) . e($libelle) . '</span>';
+}
+// COMMIT-FIN J1-JU2
