@@ -555,3 +555,50 @@ main { flex: 1; }
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 /* COMMIT-FIN J1-JU2 */
+/* COMMIT-DEBUT J2-JU4 · Pages de connexion et d'inscription (écran 09) */
+.compte {
+  display: grid;
+  grid-template-columns: 1fr minmax(320px, 460px);
+  gap: 64px;
+  align-items: start;
+  padding-block: 56px 72px;
+}
+.compte__presentation h1 { font-size: 40px; max-width: 18ch; }
+.compte__avantages { list-style: none; padding: 0; margin: 32px 0; display: grid; gap: 20px; }
+.compte__avantages li { display: flex; gap: 14px; align-items: flex-start; }
+.compte__avantages .icone {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border-radius: var(--rayon-petit);
+  background: var(--surface-secondaire);
+  color: var(--accent);
+}
+.compte__carte { padding: 32px; }
+.compte__carte h2 { font-size: 28px; margin: 24px 0 16px; }
+
+/* Onglets « Se connecter / Créer un compte » : deux liens, l'actif porte aria-current. */
+.onglets { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--rayon); background: var(--surface-secondaire); }
+.onglets a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: var(--rayon-petit);
+  color: var(--texte-secondaire);
+  font-weight: 600;
+  text-decoration: none;
+}
+.onglets a[aria-current="page"] { background: var(--surface-elevee); color: var(--texte); box-shadow: var(--ombre); }
+
+.compte__ou { display: flex; align-items: center; gap: 12px; color: var(--texte-secondaire); margin: 20px 0; }
+.compte__ou::before, .compte__ou::after { content: ""; flex: 1; border-top: 1px solid var(--bordure); }
+
+@media (max-width: 860px) {
+  .compte { grid-template-columns: 1fr; gap: 32px; padding-block: 24px 48px; }
+  .compte__presentation h1 { font-size: 28px; }
+  .compte__avantages { margin: 20px 0; }
+  .compte__carte { padding: 20px; }
+}
+/* COMMIT-FIN J2-JU4 */
