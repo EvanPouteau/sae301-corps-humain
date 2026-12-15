@@ -113,3 +113,14 @@ async function demarrer() {
 // déjà inscrits dans preparations et auDemarrage quand demarrer() s'exécute.
 document.addEventListener('DOMContentLoaded', demarrer);
 // COMMIT-FIN J1-SE1
+// COMMIT-DEBUT J2-SE3 · Glossaire de la visite, chargé depuis l'API
+import { chargerArbre, creerGlossaire } from './glossaire.js';
+
+let glossaire = null;
+// Le glossaire est créé avec ou sans WebGL : c'est l'alternative clavier au corps 3D.
+auDemarrage.push(async () => {
+  const conteneur = zone.querySelector('#glossaire');
+  conteneur.append(document.getElementById('modele-recherche-glossaire').content.cloneNode(true));
+  glossaire = creerGlossaire(conteneur, await chargerArbre());
+});
+// COMMIT-FIN J2-SE3

@@ -129,4 +129,78 @@
   max-width: 60ch;
 }
 .visite__aide { margin: 0; }
+
 /* COMMIT-FIN J1-SE1 */
+/* COMMIT-DEBUT J2-SE3 · Glossaire : recherche, arbre, cases à cocher à trois états */
+.glossaire__recherche { margin: 20px 0 16px; }
+.glossaire__saisie { position: relative; display: block; }
+.glossaire__saisie .icone { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--texte-secondaire); }
+.glossaire__saisie input { width: 100%; padding-left: 46px; }
+
+.glossaire,
+.glossaire ul { list-style: none; margin: 0; padding: 0; }
+.glossaire [role="group"] { padding-left: 22px; }
+.glossaire [aria-expanded="false"] > [role="group"] { display: none; }
+.glossaire [role="treeitem"] { border-radius: var(--rayon-petit); }
+.glossaire [role="treeitem"]:focus { outline: none; }
+.glossaire [role="treeitem"]:focus-visible > .glossaire__ligne { outline: 3px solid var(--accent); outline-offset: -3px; }
+.glossaire__ligne {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px; /* cible tactile de 44 px */
+  padding: 4px 10px;
+  border-radius: var(--rayon-petit);
+  cursor: pointer;
+}
+.glossaire__ligne:hover { background: var(--surface-secondaire); }
+.glossaire [aria-level="1"] > .glossaire__ligne { font-weight: 600; }
+.glossaire__nom { flex: 1; }
+.glossaire__compte { color: var(--texte-secondaire); font-size: 16px; }
+.glossaire [aria-selected="true"] > .glossaire__ligne { background: var(--surface-secondaire); color: var(--accent); font-weight: 600; }
+
+/* Flèche d'ouverture : chevron qui tourne (la forme change, pas seulement la couleur). */
+.glossaire__fleche {
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform .15s;
+}
+.glossaire [aria-expanded="true"] > .glossaire__ligne .glossaire__fleche { transform: rotate(45deg); }
+
+/* Case à cocher dessinée : vide, coche (✓) ou partielle (—), lisible sans la couleur. */
+.glossaire__case {
+  flex: none;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--bordure-champ);
+  border-radius: 6px;
+  background: var(--surface-elevee);
+}
+.glossaire [aria-checked="true"] > .glossaire__ligne .glossaire__case,
+.glossaire [aria-checked="mixed"] > .glossaire__ligne .glossaire__case { background: var(--accent); border-color: var(--accent); }
+.glossaire [aria-checked="true"] > .glossaire__ligne .glossaire__case::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 6px;
+  height: 11px;
+  border: solid var(--sur-accent);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+.glossaire [aria-checked="mixed"] > .glossaire__ligne .glossaire__case::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 8px;
+  height: 2.5px;
+  background: var(--sur-accent);
+}
+@media (prefers-reduced-motion: reduce) { .glossaire__fleche { transition: none; } }
+/* COMMIT-FIN J2-SE3 */

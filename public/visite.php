@@ -55,4 +55,16 @@ require RACINE . '/includes/header.php';
   </aside>
 </div>
 <?php /* COMMIT-FIN J1-SE1 */ ?>
+<?php /* COMMIT-DEBUT J2-SE3 · Recherche du glossaire (cloné dans le glossaire par corps.js) */ ?>
+<template id="modele-recherche-glossaire">
+  <div class="champ glossaire__recherche">
+    <label for="recherche-glossaire">Rechercher une structure</label>
+    <span class="glossaire__saisie">
+      <?= icone('recherche') ?>
+      <input id="recherche-glossaire" type="search" data-recherche-glossaire placeholder="Ex. biceps, fémur, cœur…" autocomplete="off" aria-describedby="aide-recherche-glossaire">
+    </span>
+    <p class="champ__aide" id="aide-recherche-glossaire">Entrée pour localiser sur le corps</p>
+  </div>
+</template>
+<?php /* COMMIT-FIN J2-SE3 */ ?>
 <?php require RACINE . '/includes/footer.php'; ?>
