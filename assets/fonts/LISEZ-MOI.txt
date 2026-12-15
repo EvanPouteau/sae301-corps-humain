@@ -1,0 +1,17 @@
+COMMIT-DEBUT J1-JU2 · Police Inter à déposer ici
+Propriétaire : Julian.
+
+La charte impose la police Inter, auto-hébergée (aucun appel à Google Fonts).
+Le fichier n'a pas pu être téléchargé lors de la génération du code : tant qu'il manque,
+le site utilise la police du système (system-ui), sans erreur.
+
+Pour l'ajouter :
+1. Télécharger Inter sur https://rsms.me/inter/ ou https://github.com/rsms/inter/releases
+   (licence SIL Open Font License : usage libre, y compris en ligne).
+2. Prendre la version variable WOFF2 réduite au jeu latin (« InterVariable.woff2 » ou un
+   sous-ensemble latin, environ 100 Ko) et la renommer « Inter-latin.woff2 ».
+3. La déposer dans ce dossier : assets/fonts/Inter-latin.woff2
+4. Dans assets/css/base.css, compléter la ligne « src » du @font-face comme indiqué en commentaire :
+   src: local("Inter"), local("Inter Variable"), url("../fonts/Inter-latin.woff2") format("woff2");
+   (tant que le fichier manque, l'adresse n'est pas déclarée : aucune requête en erreur 404).
+COMMIT-FIN J1-JU2

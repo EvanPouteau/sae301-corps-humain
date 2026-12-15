@@ -222,3 +222,61 @@ function badge_statut(string $statut): string
     return '<span class="badge badge--' . $classe . '">' . icone($picto) . e($libelle) . '</span>';
 }
 // COMMIT-FIN J1-JU2
+// COMMIT-DEBUT J2-JU3 · Session : utilisateur connecté et contrôle des rôles
+/** Identifiant de l'utilisateur connecté, ou null. */
+function utilisateur_id(): ?int
+{
+    return isset($_SESSION['utilisateur']['id']) ? (int) $_SESSION['utilisateur']['id'] : null;
+}
+
+/**
+ * Rôle relu en base à chaque appel sensible (rendu §5.7) : si un admin perd son rôle
+ * ou si son compte est supprimé, l'accès est coupé tout de suite, sans attendre la déconnexion.
+ */
+function role_en_base(): ?string
+{
+    $id = utilisateur_id();
+    if ($id === null) {
+        return null;
+    }
+    $role = Database::getInstance()->executer('SELECT role FROM utilisateur WHERE id = ?', [$id])->fetchColumn();
+    return $role === false ? null : $role;
+}
+
+/** API : 401 si personne n'est connecté. Renvoie l'identifiant. */
+function exiger_connecte(): int
+{
+    if (role_en_base() === null) {
+        erreur_json('Connectez-vous pour continuer.', 401);
+    }
+    return utilisateur_id();
+}
+
+/** API : 401 si personne n'est connecté, 403 si le compte n'est pas administrateur (règle 10). */
+function exiger_admin(): int
+{
+    $role = role_en_base();
+    if ($role === null) {
+        erreur_json('Connectez-vous pour continuer.', 401);
+    }
+    if ($role !== 'admin') {
+        erreur_json('Accès réservé à l’administration.', 403);
+    }
+    return utilisateur_id();
+}
+
+/** Pages : redirige vers la connexion (avec retour prévu), ou affiche 403 si le rôle ne suffit pas. */
+function exiger_page(bool $admin = false): void
+{
+    $role = role_en_base();
+    if ($role === null) {
+        header('Location: ' . url('public/connexion.php?retour=' . urlencode($_SERVER['REQUEST_URI'] ?? '')));
+        exit;
+    }
+    if ($admin && $role !== 'admin') {
+        http_response_code(403);
+        exit('Accès réservé à l’administration.');
+    }
+}
+
+// COMMIT-FIN J2-JU3
