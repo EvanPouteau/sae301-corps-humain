@@ -67,4 +67,18 @@ require RACINE . '/includes/header.php';
   </div>
 </template>
 <?php /* COMMIT-FIN J2-SE3 */ ?>
+<?php /* COMMIT-DEBUT J2-SE4 · Vues du corps et choix du corps affiché (clonés par corps.js) */ ?>
+<template id="modele-commandes-corps">
+  <div class="visite__vues" role="group" aria-label="Vue du corps">
+    <button type="button" class="bouton bouton--secondaire bouton--petit" data-vue="face">Face</button>
+    <button type="button" class="bouton bouton--secondaire bouton--petit" data-vue="dos">Dos</button>
+    <button type="button" class="bouton bouton--secondaire bouton--petit" data-vue="gauche">Profil</button>
+  </div>
+  <fieldset class="visite__modele puces">
+    <legend>Corps affiché</legend>
+    <label class="puce"><input type="radio" name="corps" value="femme"><?= icone('coche') ?>Femme</label>
+    <label class="puce"><input type="radio" name="corps" value="homme"><?= icone('coche') ?>Homme</label>
+  </fieldset>
+</template>
+<?php /* COMMIT-FIN J2-SE4 */ ?>
 <?php require RACINE . '/includes/footer.php'; ?>
