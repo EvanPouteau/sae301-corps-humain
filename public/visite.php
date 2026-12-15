@@ -55,4 +55,30 @@ require RACINE . '/includes/header.php';
   </aside>
 </div>
 <?php /* COMMIT-FIN J1-SE1 */ ?>
+<?php /* COMMIT-DEBUT J2-SE3 · Recherche du glossaire (cloné dans le glossaire par corps.js) */ ?>
+<template id="modele-recherche-glossaire">
+  <div class="champ glossaire__recherche">
+    <label for="recherche-glossaire">Rechercher une structure</label>
+    <span class="glossaire__saisie">
+      <?= icone('recherche') ?>
+      <input id="recherche-glossaire" type="search" data-recherche-glossaire placeholder="Ex. biceps, fémur, cœur…" autocomplete="off" aria-describedby="aide-recherche-glossaire">
+    </span>
+    <p class="champ__aide" id="aide-recherche-glossaire">Entrée pour localiser sur le corps</p>
+  </div>
+</template>
+<?php /* COMMIT-FIN J2-SE3 */ ?>
+<?php /* COMMIT-DEBUT J2-SE4 · Vues du corps et choix du corps affiché (clonés par corps.js) */ ?>
+<template id="modele-commandes-corps">
+  <div class="visite__vues" role="group" aria-label="Vue du corps">
+    <button type="button" class="bouton bouton--secondaire bouton--petit" data-vue="face">Face</button>
+    <button type="button" class="bouton bouton--secondaire bouton--petit" data-vue="dos">Dos</button>
+    <button type="button" class="bouton bouton--secondaire bouton--petit" data-vue="gauche">Profil</button>
+  </div>
+  <fieldset class="visite__modele puces">
+    <legend>Corps affiché</legend>
+    <label class="puce"><input type="radio" name="corps" value="femme"><?= icone('coche') ?>Femme</label>
+    <label class="puce"><input type="radio" name="corps" value="homme"><?= icone('coche') ?>Homme</label>
+  </fieldset>
+</template>
+<?php /* COMMIT-FIN J2-SE4 */ ?>
 <?php require RACINE . '/includes/footer.php'; ?>

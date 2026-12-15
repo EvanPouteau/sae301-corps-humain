@@ -113,3 +113,67 @@ async function demarrer() {
 // déjà inscrits dans preparations et auDemarrage quand demarrer() s'exécute.
 document.addEventListener('DOMContentLoaded', demarrer);
 // COMMIT-FIN J1-SE1
+// COMMIT-DEBUT J2-SE3 · Glossaire de la visite, chargé depuis l'API
+import { chargerArbre, creerGlossaire } from './glossaire.js';
+
+let glossaire = null;
+// Le glossaire est créé avec ou sans WebGL : c'est l'alternative clavier au corps 3D.
+auDemarrage.push(async () => {
+  const conteneur = zone.querySelector('#glossaire');
+  conteneur.append(document.getElementById('modele-recherche-glossaire').content.cloneNode(true));
+  glossaire = creerGlossaire(conteneur, await chargerArbre());
+});
+// COMMIT-FIN J2-SE3
+// COMMIT-DEBUT J2-SE4 · Glossaire relié au corps 3D, vues, corps Homme/Femme, thème
+// Le catalogue 3D (clé id_svg) est croisé avec la base (clé id) : le corps ne garde que les
+// structures qui ont une fiche, avec le nom de la base et leur identifiant en base (idBase).
+preparations.push(async (liste) => {
+  const enBase = new Map();
+  const parcourir = (categories) => {
+    for (const c of categories) {
+      for (const s of c.structures) enBase.set(s.id_svg, s);
+      parcourir(c.enfants);
+    }
+  };
+  parcourir(await chargerArbre());
+  if (!enBase.size) return liste; // API indisponible : le corps reste utilisable avec le catalogue seul
+  return liste
+    .filter((s) => enBase.has(s.id))
+    .map((s) => ({ ...s, nom: enBase.get(s.id).nom, idBase: enBase.get(s.id).id }));
+});
+
+auDemarrage.push(async (corps) => {
+  if (!corps) return;
+  const conteneurGlossaire = zone.querySelector('#glossaire');
+
+  // Glossaire → corps : cliquer sélectionne et cadre la structure, cocher l'allume (règle 2).
+  conteneurGlossaire.addEventListener('activation', (e) => corps.selectionner(e.detail.id_svg));
+  conteneurGlossaire.addEventListener('coche', (e) => corps.allumer(e.detail.map((s) => s.id_svg)));
+  // Corps → glossaire : la structure cliquée sur le corps est mise en avant dans l'arbre.
+  corps.addEventListener('selection', (e) => {
+    if (e.detail?.idBase) glossaire?.marquerActif(e.detail.idBase);
+  });
+  // Les calques affichés sont retenus pour la prochaine visite.
+  corps.addEventListener('calques', (e) => window.Prefs.ecrire({ calques: e.detail }));
+
+  // Vues Face / Dos / Profil et choix du corps (la bascule garde calques et sélection).
+  const scene = zone.querySelector('.visite__scene');
+  scene.append(document.getElementById('modele-commandes-corps').content.cloneNode(true));
+  for (const bouton of scene.querySelectorAll('[data-vue]')) {
+    bouton.addEventListener('click', () => corps.vueDe(bouton.dataset.vue));
+  }
+  for (const choix of scene.querySelectorAll('input[name="corps"]')) {
+    choix.checked = choix.value === corps.modele;
+    choix.addEventListener('change', () => {
+      corps.changerModele(choix.value);
+      window.Prefs.ecrire({ corps: choix.value });
+      window.annoncer(`Corps affiché : ${choix.value === 'femme' ? 'Femme' : 'Homme'}`);
+    });
+  }
+
+  // Thème : la scène relit ses couleurs (variables CSS) quand le thème change.
+  const majTheme = () => requestAnimationFrame(() => corps.majTheme());
+  document.addEventListener('prefs', majTheme);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', majTheme);
+});
+// COMMIT-FIN J2-SE4
