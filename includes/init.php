@@ -280,3 +280,41 @@ function exiger_page(bool $admin = false): void
 }
 
 // COMMIT-FIN J2-JU3
+// COMMIT-DEBUT J2-JU4 · Ouverture et fermeture de session, retour après connexion
+/**
+ * Connecte l'utilisateur : nouvel identifiant de session (contre la fixation de session),
+ * identité et préférences du compte en session. Sans corps enregistré dans le compte, on garde
+ * celui du navigateur.
+ */
+function ouvrir_session(Utilisateur $utilisateur): void
+{
+    session_regenerate_id(true);
+    $_SESSION['utilisateur'] = [
+        'id' => $utilisateur->getId(),
+        'email' => $utilisateur->getEmail(),
+        'role' => $utilisateur->getRole(),
+    ];
+    $_SESSION['prefs'] = $utilisateur->preferences() + ['corps' => $_SESSION['prefs']['corps'] ?? null];
+}
+
+/** Déconnecte : on oublie l'identité et on change d'identifiant de session ; les préférences restent. */
+function fermer_session(): void
+{
+    unset($_SESSION['utilisateur']);
+    session_regenerate_id(true);
+}
+
+/**
+ * Page où revenir après la connexion (?retour=). Seule une adresse du site est acceptée :
+ * sinon un lien piégé pourrait renvoyer vers un autre site après la connexion.
+ */
+function adresse_retour(string $defaut): string
+{
+    $retour = (string) ($_GET['retour'] ?? '');
+    $base = url();
+    if ($retour !== '' && str_starts_with($retour, $base) && !str_contains($retour, '//') && !str_contains($retour, '\\')) {
+        return $retour;
+    }
+    return url($defaut);
+}
+// COMMIT-FIN J2-JU4
