@@ -86,3 +86,9 @@ function admin_fin(): void
     <?php
 }
 // COMMIT-FIN J1
+// COMMIT-DEBUT J2 · Garde de l'administration : rôle admin vérifié côté serveur
+// Toute page d'admin inclut ce gabarit avant d'afficher quoi que ce soit : la vérification
+// est donc faite une seule fois ici, et une nouvelle page est protégée d'office (règle 10).
+// Le rôle est relu en base (exiger_page) : un compte rétrogradé perd l'accès tout de suite.
+exiger_page(true);
+// COMMIT-FIN J2
