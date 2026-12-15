@@ -100,4 +100,14 @@ class Structure
         ];
     }
     // COMMIT-FIN J1-EV2
+
+    // COMMIT-DEBUT J2-EV3 · Structure : signalement en attente (mention « Signalé » sur la fiche)
+    /** Vrai si un signalement attend la relecture de l'admin : la fiche affiche « Ce contenu a été signalé ». */
+    public function aUnSignalementEnAttente(): bool
+    {
+        return (bool) Database::getInstance()
+            ->executer('SELECT 1 FROM signalement WHERE structure_id = ? AND statut = "en_attente" LIMIT 1', [$this->id])
+            ->fetchColumn();
+    }
+    // COMMIT-FIN J2-EV3
 }
