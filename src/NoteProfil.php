@@ -50,4 +50,25 @@ class NoteProfil
         return ['id' => $this->id, 'structure_id' => $this->structureId, 'profil' => $this->profil, 'texte' => $this->texte];
     }
     // COMMIT-FIN J1-EV2
+
+    // COMMIT-DEBUT J2-EV4 · NoteProfil : enregistrer ou retirer une note
+    /**
+     * Enregistre la note d'un profil. Un texte vide retire la note.
+     * « ON DUPLICATE KEY » s'appuie sur la clé unique (structure_id, profil) : au plus une note par profil.
+     */
+    public static function enregistrer(int $structureId, string $profil, string $texte): void
+    {
+        $db = Database::getInstance();
+        $texte = trim($texte);
+        if ($texte === '') {
+            $db->executer('DELETE FROM note_profil WHERE structure_id = ? AND profil = ?', [$structureId, $profil]);
+            return;
+        }
+        $db->executer(
+            'INSERT INTO note_profil (structure_id, profil, texte) VALUES (?, ?, ?)
+             ON DUPLICATE KEY UPDATE texte = VALUES(texte)',
+            [$structureId, $profil, $texte]
+        );
+    }
+    // COMMIT-FIN J2-EV4
 }

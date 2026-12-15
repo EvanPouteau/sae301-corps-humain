@@ -97,4 +97,62 @@ class Categorie
         ];
     }
     // COMMIT-FIN J1-EV2
+
+    // COMMIT-DEBUT J2-EV4 · Categorie : création et modification validées côté serveur
+    /** Vérifie les données d'une catégorie ; renvoie les erreurs par champ (vide si tout va bien). */
+    public static function valider(array $donnees): array
+    {
+        $erreurs = [];
+        $nom = trim((string) ($donnees['nom'] ?? ''));
+        if ($nom === '' || mb_strlen($nom) > 80) {
+            $erreurs['nom'] = 'Le nom est obligatoire (80 caractères au plus).';
+        }
+        $parentId = $donnees['parent_id'] ?? null;
+        if ($parentId !== null && $parentId !== '') {
+            if (self::lire((int) $parentId) === null) {
+                $erreurs['parent_id'] = 'La catégorie parente n’existe pas.';
+            }
+        } elseif (!in_array($donnees['calque'] ?? '', self::CALQUES, true)) {
+            $erreurs['calque'] = 'Choisissez un calque parmi les quatre.';
+        }
+        return $erreurs;
+    }
+
+    /** Crée une catégorie. Une sous-catégorie prend le calque de son parent (règle 3). */
+    public static function creer(array $donnees): Categorie
+    {
+        $parentId = !empty($donnees['parent_id']) ? (int) $donnees['parent_id'] : null;
+        $calque = $parentId !== null ? self::lire($parentId)->getCalque() : $donnees['calque'];
+        $db = Database::getInstance();
+        $db->executer(
+            'INSERT INTO categorie (nom, parent_id, calque) VALUES (?, ?, ?)',
+            [trim($donnees['nom']), $parentId, $calque]
+        );
+        return self::lire((int) $db->getPdo()->lastInsertId());
+    }
+
+    /**
+     * Renomme la catégorie et la rattache à un calque. Le calque est recopié sur les
+     * sous-catégories, pour que toutes les structures de la branche changent de calque ensemble.
+     */
+    public function modifier(string $nom, string $calque): void
+    {
+        $this->nom = trim($nom);
+        if ($this->parentId !== null) {
+            $calque = self::lire($this->parentId)->getCalque();
+        }
+        $this->calque = $calque;
+        $db = Database::getInstance();
+        $db->executer('UPDATE categorie SET nom = ?, calque = ? WHERE id = ?', [$this->nom, $this->calque, $this->id]);
+        $db->executer('UPDATE categorie SET calque = ? WHERE parent_id = ?', [$this->calque, $this->id]);
+    }
+
+    /** Nombre de structures rangées dans la catégorie (affiché dans l'administration). */
+    public function compterStructures(): int
+    {
+        return (int) Database::getInstance()
+            ->executer('SELECT COUNT(*) FROM structure WHERE categorie_id = ?', [$this->id])
+            ->fetchColumn();
+    }
+    // COMMIT-FIN J2-EV4
 }
