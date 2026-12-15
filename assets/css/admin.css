@@ -95,3 +95,44 @@
   .admin__entete h1 { font-size: 28px; }
 }
 /* COMMIT-FIN J1 */
+
+/* COMMIT-DEBUT J2 · Tableau de bord : indicateurs et barres horizontales */
+.tableau {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.tableau__indicateurs {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.indicateur p { margin: 0; }
+.indicateur__libelle { display: flex; align-items: center; gap: 8px; color: var(--texte-secondaire); font-size: 16px; }
+.indicateur__libelle .icone { color: var(--accent); }
+.indicateur__valeur { font-size: 40px; font-weight: 700; line-height: 1.2; margin-top: 8px !important; }
+.tableau__bloc h2 { font-size: 22px; margin: 0 0 20px; }
+
+/* Barres : la valeur est toujours écrite à côté (jamais la longueur seule). */
+.barres { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.barres__ligne { display: grid; grid-template-columns: minmax(110px, 30%) 1fr 3.5em; align-items: center; gap: 12px; }
+.barres__nom { font-size: 16px; }
+.barres__piste { height: 14px; border-radius: 999px; background: var(--surface-secondaire); overflow: hidden; }
+.barres__barre { display: block; height: 100%; border-radius: inherit; background: var(--couleur-calque, var(--accent)); }
+.barres__barre--sportif { background: var(--accent); }
+.barres__barre--etudiant { background: var(--calque-squelette); }
+.barres__barre--curieux { background: var(--calque-organes); }
+.barres__valeur { font-weight: 600; text-align: right; }
+
+@media (max-width: 1100px) {
+  .tableau { grid-template-columns: 1fr; }
+  .tableau__indicateurs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .indicateur__valeur { font-size: 28px; }
+}
+/* COMMIT-FIN J2 */

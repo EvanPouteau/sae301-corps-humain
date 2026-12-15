@@ -25,3 +25,17 @@ if (boutonMenu && menuAdmin) {
   });
 }
 // COMMIT-FIN J1
+
+// COMMIT-DEBUT J2 · Déconnexion depuis l'administration
+// Le bouton n'apparaît que pour une personne connectée (gabarit) ; la session est fermée par l'API.
+for (const bouton of document.querySelectorAll('[data-deconnexion]')) {
+  bouton.addEventListener('click', async () => {
+    const reponse = await window.appelApi('api/connexion.php', { methode: 'DELETE' });
+    if (reponse.ok) {
+      window.location.href = `${document.querySelector('meta[name="base-url"]').content}public/index.php`;
+    } else {
+      window.annoncer(reponse.erreur);
+    }
+  });
+}
+// COMMIT-FIN J2
