@@ -17,3 +17,34 @@ Options -Indexes
   Require all denied
 </FilesMatch>
 # COMMIT-FIN J1-EV1
+
+# COMMIT-DEBUT J3-EV5 · Mise en ligne : cache des fichiers statiques et en-têtes de sécurité
+# Les fichiers qui ne changent presque jamais (modèles 3D, bibliothèque, images) sont gardés
+# une semaine par le navigateur : moins de requêtes, moins de données (éco-conception).
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType model/gltf-binary "access plus 7 days"
+  ExpiresByType application/wasm "access plus 7 days"
+  ExpiresByType image/webp "access plus 7 days"
+  ExpiresByType image/svg+xml "access plus 7 days"
+  ExpiresByType image/png "access plus 7 days"
+  ExpiresByType font/woff2 "access plus 30 days"
+</IfModule>
+
+# Type des fichiers 3D et du décodeur, que certains serveurs ne connaissent pas.
+AddType model/gltf-binary .glb
+AddType application/wasm .wasm
+AddType font/woff2 .woff2
+
+<IfModule mod_headers.c>
+  # CSS et JS changent à chaque mise en ligne et leurs adresses ne sont pas versionnées (les modules JS
+  # s'importent entre eux) : le navigateur les redemande à chaque fois, et reçoit un 304 vide s'ils n'ont pas changé.
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Le navigateur ne devine pas le type d'un fichier, et le site ne s'affiche pas dans un cadre d'un autre site.
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "same-origin"
+</IfModule>
+# COMMIT-FIN J3-EV5
