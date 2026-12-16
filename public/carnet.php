@@ -112,3 +112,40 @@ function date_courte(string $date): string
 </div>
 <?php /* COMMIT-FIN J3-JU6 */ ?>
 <?php require RACINE . '/includes/footer.php'; ?>
+<?php /* COMMIT-DEBUT J4-JU7 · Mon compte : préférences de visite et suppression du compte (RGPD) */ ?>
+<section class="conteneur carnet__compte" aria-labelledby="titre-compte">
+  <h2 id="titre-compte">Mon compte</h2>
+  <p class="meta">Connecté avec <?= e($_SESSION['utilisateur']['email']) ?>. Vos préférences suivent votre compte sur tous vos appareils.</p>
+  <form class="carte carnet__preferences" data-preferences-compte novalidate>
+    <div class="grille grille--2">
+<?php foreach (['profil' => 'Profil', 'niveau' => 'Niveau de lecture', 'duree' => 'Durée de visite préférée'] as $champ => $libelle): ?>
+      <div class="champ">
+        <label for="pref-<?= $champ ?>"><?= e($libelle) ?></label>
+        <select id="pref-<?= $champ ?>" name="<?= $champ ?>">
+<?php if ($champ === 'duree'): ?>
+          <option value="">Pas de préférence</option>
+<?php endif; ?>
+<?php foreach (LIBELLES[$champ] as $valeur => $texte): ?>
+          <option value="<?= e($valeur) ?>"<?= preference($champ) === $valeur ? ' selected' : '' ?>><?= e($texte) ?></option>
+<?php endforeach; ?>
+        </select>
+      </div>
+<?php endforeach; ?>
+      <div class="champ">
+        <label for="pref-theme">Thème</label>
+        <select id="pref-theme" name="theme">
+          <option value="">Comme mon appareil</option>
+          <option value="clair">Clair</option>
+          <option value="sombre">Sombre</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="bouton"><?= icone('coche') ?>Enregistrer mes préférences</button>
+  </form>
+  <div class="carte carnet__danger">
+    <h3>Supprimer mon compte</h3>
+    <p>Votre adresse e-mail, vos favoris, vos parcours privés ou en attente et vos préférences sont effacés. Vos parcours déjà publiés restent en ligne, sans votre nom. Cette action est définitive.</p>
+    <button type="button" class="bouton bouton--danger" data-supprimer-compte><?= icone('corbeille') ?>Supprimer mon compte</button>
+  </div>
+</section>
+<?php /* COMMIT-FIN J4-JU7 */ ?>
