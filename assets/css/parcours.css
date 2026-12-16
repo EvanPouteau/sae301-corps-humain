@@ -243,3 +243,84 @@
 .fin__autres .carte p { margin: 0; }
 .fin__autres h3 { margin: 8px 0; }
 /* COMMIT-FIN J3-DO3 */
+/* COMMIT-DEBUT J4-DO5 · Créer mon parcours (écran 09) */
+.creation { padding-block: 40px 72px; }
+.creation__entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 24px; }
+.creation__entete .surtitre { color: var(--accent); }
+.creation__entete h1 { margin: 0; }
+.creation__grille { display: grid; grid-template-columns: 340px minmax(0, 1fr) 330px; gap: 24px; align-items: start; }
+.creation h2 { font-size: 24px; }
+.creation__liste-favoris { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+.creation__favori { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--bordure); border-radius: var(--rayon-petit); }
+.creation__favori > span { display: grid; }
+.creation__favori .meta { font-size: 16px; }
+.creation__liste-etapes { list-style: none; margin: 16px 0; padding: 0; display: grid; gap: 12px; }
+.creation__etape {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface-secondaire);
+}
+.creation__etape.est-deplace { opacity: .5; outline: 2px dashed var(--accent); }
+.creation__poignee { padding-top: 6px; color: var(--texte-secondaire); cursor: grab; }
+.creation__numero {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-size: 16px;
+  font-weight: 600;
+}
+.creation__nom { margin: 2px 0 8px; font-weight: 600; }
+.creation__commentaire {
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--bordure-champ);
+  border-radius: var(--rayon-petit);
+  background: var(--surface-elevee);
+  color: var(--texte);
+  font: inherit;
+  font-size: 17px;
+  resize: vertical;
+}
+.creation__boutons { display: flex; gap: 6px; }
+.creation__ajout { padding: 16px; border: 2px dashed var(--accent); border-radius: var(--rayon); }
+.creation__ajout label { display: block; font-weight: 600; color: var(--accent); margin-bottom: 8px; }
+.creation__ajout select {
+  flex: 1;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1.5px solid var(--bordure-champ);
+  border-radius: var(--rayon-petit);
+  background: var(--surface-elevee);
+  color: var(--texte);
+  font: inherit;
+}
+.creation__ajout .ligne { flex-wrap: nowrap; }
+.creation__parametres { display: grid; gap: 12px; }
+.creation__parametres .champ { margin-bottom: 8px; }
+.creation__parametres [data-resume-duree] { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; }
+.creation__visibilite { gap: 10px; }
+.creation__choix {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1.5px solid var(--bordure);
+  border-radius: var(--rayon);
+  cursor: pointer;
+}
+.creation__choix:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.creation__choix input { width: 22px; height: 22px; margin-top: 3px; accent-color: var(--accent); }
+.creation__choix > span { display: grid; }
+.creation__choix .meta { font-size: 16px; }
+.creation__parametres .bouton--large { width: 100%; }
+/* COMMIT-FIN J4-DO5 */
