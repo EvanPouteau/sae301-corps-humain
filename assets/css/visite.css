@@ -223,4 +223,16 @@
 .visite__modele { top: 76px; align-items: center; padding-left: 14px; }
 .visite__modele legend { float: left; font-size: 16px; font-weight: 600; margin-right: 6px; }
 .visite__vues .bouton { border-radius: 999px; }
+
 /* COMMIT-FIN J2-SE4 */
+/* COMMIT-DEBUT J3-SE7 · Niveau de détail dans la fiche et parcours proposé */
+.fiche__niveau { margin: 8px 0 18px; }
+.fiche__niveau .puce { padding: 6px 14px; font-size: 16px; min-height: 44px; }
+
+.propose { padding-top: 4px; }
+.propose__titre { font-size: 24px; margin: 4px 0 10px; }
+.propose__infos { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 0 0 18px; }
+.propose__infos span { display: inline-flex; align-items: center; gap: 6px; }
+.propose__etapes { padding-left: 22px; margin: 0 0 16px; display: grid; gap: 8px; }
+.propose .bouton { width: 100%; margin-top: 10px; }
+/* COMMIT-FIN J3-SE7 */

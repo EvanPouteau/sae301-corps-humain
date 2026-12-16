@@ -81,4 +81,26 @@ require RACINE . '/includes/header.php';
   </fieldset>
 </template>
 <?php /* COMMIT-FIN J2-SE4 */ ?>
+<?php /* COMMIT-DEBUT J3-SE7 · Niveau de détail dans la fiche et parcours proposé (modèles) */ ?>
+<template id="modele-niveau">
+  <fieldset class="puces fiche__niveau">
+    <legend class="visuellement-cache">Niveau de détail</legend>
+    <label class="puce"><input type="radio" name="niveau-fiche" value="decouverte"><?= icone('coche') ?>Découverte</label>
+    <label class="puce"><input type="radio" name="niveau-fiche" value="detaille"><?= icone('coche') ?>Détaillé</label>
+  </fieldset>
+</template>
+<template id="modele-parcours-propose">
+  <section class="propose" aria-labelledby="titre-propose">
+    <p class="surtitre" id="titre-propose">Parcours proposé pour vous</p>
+    <h2 class="propose__titre" data-titre></h2>
+    <p class="meta propose__infos"><?= icone('horloge', 'icone--petite') ?><span data-minutes></span><?= icone('parcours', 'icone--petite') ?><span data-etapes></span></p>
+    <ol class="propose__etapes" data-liste></ol>
+    <p class="meta" data-autres></p>
+<?php if (is_file(RACINE . '/public/parcours.php')): ?>
+    <a class="bouton bouton--large" data-demarrer href="<?= e(url('public/parcours.php')) ?>"><?= icone('lecture') ?>Démarrer le parcours</a>
+    <a class="bouton bouton--secondaire bouton--large" href="<?= e(url('public/parcours.php')) ?>">Choisir un autre parcours</a>
+<?php endif; ?>
+  </section>
+</template>
+<?php /* COMMIT-FIN J3-SE7 */ ?>
 <?php require RACINE . '/includes/footer.php'; ?>

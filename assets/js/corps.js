@@ -177,3 +177,96 @@ auDemarrage.push(async (corps) => {
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', majTheme);
 });
 // COMMIT-FIN J2-SE4
+// COMMIT-DEBUT J3-SE7 · Niveau de détail dans la fiche, liens directs (?structure=), clavier et parcours proposé
+const PROFILS_LIBELLES = { sportif: 'Sportif', etudiant: 'Étudiant', curieux: 'Curieux' };
+const NIVEAUX_LIBELLES = { decouverte: 'Découverte', detaille: 'Détaillé' };
+
+function majRappel() {
+  const rappel = zone?.querySelector('#rappel-choix');
+  if (!rappel) return;
+  const prefs = window.Prefs.lire();
+  rappel.textContent = `${PROFILS_LIBELLES[prefs.profil]} · ${NIVEAUX_LIBELLES[prefs.niveau]}`;
+}
+majRappel();
+
+// À chaque fiche ouverte, on insère les deux boutons « Découverte / Détaillé » sous le titre
+// et on synchronise la sélection dans le glossaire (le clic 3D met aussi à jour l'arbre).
+document.addEventListener('fiche', (e) => {
+  const fiche = e.detail;
+  if (!fiche) return;
+  glossaire?.marquerActif(fiche.id);
+  const article = panneauFiche.querySelector('.fiche');
+  const blocNiveau = document.getElementById('modele-niveau').content.cloneNode(true);
+  for (const radio of blocNiveau.querySelectorAll('input')) {
+    radio.checked = radio.value === fiche.niveau;
+    radio.addEventListener('change', async () => {
+      await window.Prefs.ecrire({ niveau: radio.value });
+      majRappel();
+      ficheOuverte = null;
+      afficherFiche(fiche.id);
+    });
+  }
+  article.querySelector('.fiche__titre').after(blocNiveau);
+});
+
+// Échap ferme la fiche (règle 15 : navigation complète au clavier).
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && ficheOuverte) {
+    fermerFiche();
+    corps?.selectionner(null, { cadrer: false });
+  }
+});
+
+// Liens directs depuis le carnet ou le tableau de bord : ?structure=12 ou ?calque=muscles.
+auDemarrage.push(async (corps) => {
+  const params = new URLSearchParams(window.location.search);
+  const calque = params.get('calque');
+  if (calque) {
+    const caseCalque = zone.querySelector(`input[data-calque="${calque}"]`);
+    if (caseCalque && !caseCalque.checked) caseCalque.click();
+  }
+  const idStructure = Number(params.get('structure'));
+  if (idStructure) {
+    await afficherFiche(idStructure);
+    const s = corps?.catalogue.find((x) => x.idBase === idStructure);
+    if (s) corps.selectionner(s.id);
+  }
+});
+
+// Parcours proposé (V1) : quand aucune fiche n'est ouverte, le panneau de droite affiche le
+// parcours adapté au profil et au niveau du visiteur, s'il a déjà enregistré ses choix.
+let contenuParDefaut = contenuAide;
+async function chargerParcoursPropose() {
+  const prefs = window.Prefs.lire();
+  if (!prefs.choisi) return;
+  const reponse = await window.appelApi(`api/parcours.php?profil=${prefs.profil}&niveau=${prefs.niveau}`);
+  if (!reponse.ok || !reponse.data.propose) return;
+  const { propose, autres } = reponse.data;
+  const vue = document.getElementById('modele-parcours-propose').content.cloneNode(true);
+  vue.querySelector('[data-titre]').textContent = propose.titre;
+  vue.querySelector('[data-minutes]').textContent = `${propose.duree_minutes} min`;
+  vue.querySelector('[data-etapes]').textContent = `${propose.etapes.length} étapes`;
+  const liste = vue.querySelector('[data-liste]');
+  for (const etape of propose.etapes) {
+    const li = document.createElement('li');
+    li.textContent = etape.nom;
+    liste.append(li);
+  }
+  vue.querySelector('[data-autres]').textContent = autres.length
+    ? `${autres.length} autre${autres.length > 1 ? 's' : ''} parcours disponible${autres.length > 1 ? 's' : ''}.`
+    : '';
+  const lienDemarrer = vue.querySelector('[data-demarrer]');
+  if (lienDemarrer) lienDemarrer.href = `${lienDemarrer.getAttribute('href')}?id=${propose.id}`;
+  const conteneur = document.createElement('div');
+  conteneur.append(vue);
+  contenuParDefaut = conteneur.innerHTML;
+  if (!ficheOuverte) panneauFiche.innerHTML = contenuParDefaut;
+}
+
+// Lorsque la fiche est fermée, on réaffiche le parcours proposé (et non le seul message d'aide).
+document.addEventListener('fiche', (e) => {
+  if (!e.detail && contenuParDefaut !== contenuAide) panneauFiche.innerHTML = contenuParDefaut;
+});
+
+auDemarrage.push(chargerParcoursPropose);
+// COMMIT-FIN J3-SE7
