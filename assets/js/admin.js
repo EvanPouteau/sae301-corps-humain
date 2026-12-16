@@ -105,3 +105,37 @@ document.addEventListener('click', async (e) => {
   else window.alert(reponse.erreur);
 });
 // COMMIT-FIN J3
+
+// COMMIT-DEBUT J3 · Glossaire : renommer une catégorie, changer son calque, en ajouter une
+for (const formulaire of document.querySelectorAll('[data-categorie]')) {
+  formulaire.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const nom = formulaire.elements.nom;
+    const donnees = { nom: nom.value };
+    if (!formulaire.elements.calque.disabled) donnees.calque = formulaire.elements.calque.value;
+    const reponse = await window.appelApi(`api/admin/categorie.php?id=${formulaire.dataset.categorie}`, { methode: 'PUT', donnees });
+    const erreur = formulaire.querySelector('[data-erreur="nom"]');
+    erreur.textContent = reponse.ok ? '' : reponse.erreur;
+    nom.toggleAttribute('aria-invalid', !reponse.ok);
+    if (!reponse.ok) { nom.focus(); return; }
+    // Un changement de calque déplace la catégorie de section : on recharge pour le montrer.
+    if (donnees.calque && !formulaire.closest(`.calque-${donnees.calque}`)) window.location.reload();
+    else window.annoncer(`Catégorie « ${reponse.data.nom} » enregistrée.`);
+  });
+}
+
+const nouvelleCategorie = document.querySelector('[data-nouvelle-categorie]');
+if (nouvelleCategorie) {
+  const parent = nouvelleCategorie.elements.parent_id;
+  const calque = nouvelleCategorie.elements.calque;
+  // Le calque d'une sous-catégorie vient de sa parente : le choix est alors inutile.
+  parent.addEventListener('change', () => { calque.disabled = parent.value !== ''; });
+  nouvelleCategorie.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const donnees = { nom: nouvelleCategorie.elements.nom.value, parent_id: parent.value || null, calque: calque.value };
+    const reponse = await window.appelApi('api/admin/categorie.php', { methode: 'POST', donnees });
+    window.afficherErreurs(nouvelleCategorie, reponse);
+    if (reponse.ok) window.location.reload();
+  });
+}
+// COMMIT-FIN J3
