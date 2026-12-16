@@ -1,4 +1,4 @@
-<!-- COMMIT-DEBUT J1-EV2 · README : présentation, installation XAMPP et règles Git -->
+<!-- COMMIT-DEBUT J3-EV5 · README : mise en ligne sur InfinityFree -->
 # insideOut – Visite du corps humain
 
 SAÉ 301 (BUT MMI 2, IUT Clermont Auvergne). Site de visite virtuelle du corps humain : le visiteur choisit un profil (sportif, étudiant, curieux), explore un **corps de référence en 3D** (masculin ou féminin) par calques (squelette, muscles, organes, système nerveux), ouvre les fiches et suit des parcours guidés. Il peut créer son parcours et signaler une erreur ; l'administrateur modère.
@@ -63,9 +63,7 @@ En fin de journée, Evan vérifie que le site s'ouvre sur `dev`, puis fusionne `
 - Données anatomiques et modèles 3D du corps masculin : BodyParts3D, © The Database Center for Life Science, **CC BY-SA 2.1 JP** ; Z-Anatomy, **CC BY-SA 4.0**. Corps féminin : Human Reference Atlas (NIH, **CC BY 4.0**), complété par des pièces adaptées des modèles précédents. Les modèles modifiés restent sous la même licence.
 - Three.js (MIT), décodeur Draco (Apache 2.0).
 - Icônes dessinées d'après Material Symbols (Apache 2.0).
-<!-- COMMIT-FIN J1-EV2 -->
 
-<!-- COMMIT-DEBUT J3-EV5 · README : mise en ligne sur InfinityFree -->
 ## Mise en ligne sur InfinityFree (Evan)
 
 Checklist, à suivre depuis la branche `main` à jour :
@@ -97,11 +95,7 @@ Administration (rôle admin) : tableau de bord avec périodes et export CSV, str
 
 | Fichier | Contenu |
 |---|---|
-| `docs/equipe/` | **Un fichier par personne** (EVAN, SERENA, DORIAN, MANON, JULIAN) : ses commits jour par jour, fichiers, message à copier, ce qu'on doit voir |
-| `docs/PLAN-COMMITS.md` | Les 39 commits : auteur, branche, fichiers, message, moment de fusion, ce qu'on voit fonctionner |
 | `docs/TESTS.md` | Recette : 14 règles de gestion, états par commit, sécurité, parcours navigateur, limites |
 | `docs/contrastes.md` | Contrastes WCAG des couleurs, thèmes clair et sombre |
 | `docs/captures/` | Captures des écrans principaux à 1440 px et 390 px, clair et sombre |
-
-Pour voir le projet tel qu'il était après un commit : `php outils/jusqua.php J3-SE6 C:\temp\etat-J3-SE6` (détails dans `docs/PLAN-COMMITS.md`).
 <!-- COMMIT-FIN J5-EV7 -->
