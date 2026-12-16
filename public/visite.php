@@ -81,6 +81,30 @@ require RACINE . '/includes/header.php';
   </fieldset>
 </template>
 <?php /* COMMIT-FIN J2-SE4 */ ?>
+<?php /* COMMIT-DEBUT J3-SE6 · Modèle de la fiche (rempli par corps.js avec textContent) */ ?>
+<template id="modele-fiche">
+  <article class="fiche" aria-labelledby="fiche-titre">
+    <div class="fiche__haut">
+      <p class="fiche__calque"><span class="pastille pastille--petite" aria-hidden="true"></span><span data-calque></span></p>
+      <button type="button" class="bouton bouton--icone fiche__fermer" data-fermer-fiche><?= icone('croix') ?><span class="visuellement-cache">Fermer la fiche</span></button>
+    </div>
+    <h2 id="fiche-titre" class="fiche__titre" tabindex="-1" data-nom></h2>
+    <p class="fiche__signale" data-signale hidden><?= badge_statut('signale') ?> Ce contenu a été signalé : l’équipe le vérifie.</p>
+    <p class="fiche__description" data-description></p>
+    <section data-bloc="role"><h3>Rôle</h3><p data-role></p></section>
+    <section data-bloc="position"><h3>Position</h3><p data-position></p></section>
+    <aside class="fiche__note" data-bloc="note">
+      <p class="fiche__note-titre"><?= icone('utilisateur', 'icone--petite') ?><span data-note-titre></span></p>
+      <p data-note></p>
+    </aside>
+    <div class="fiche__actions">
+      <button type="button" class="bouton bouton--secondaire" data-carnet aria-pressed="false"><?= icone('carnet', 'icone--vide') ?><?= icone('carnet-plein', 'icone--plein') ?><span data-carnet-libelle>Ajouter au carnet</span></button>
+      <button type="button" class="bouton bouton--danger" data-signaler><?= icone('drapeau') ?>Signaler</button>
+    </div>
+    <p class="fiche__message" data-message-carnet hidden></p>
+  </article>
+</template>
+<?php /* COMMIT-FIN J3-SE6 */ ?>
 <?php /* COMMIT-DEBUT J3-SE7 · Niveau de détail dans la fiche et parcours proposé (modèles) */ ?>
 <template id="modele-niveau">
   <fieldset class="puces fiche__niveau">

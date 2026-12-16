@@ -225,6 +225,41 @@
 .visite__vues .bouton { border-radius: 999px; }
 
 /* COMMIT-FIN J2-SE4 */
+/* COMMIT-DEBUT J3-SE6 · Fiche d'une structure (panneau de droite) */
+.fiche { display: flex; flex-direction: column; min-height: 100%; }
+.fiche__haut { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fiche__calque {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--texte-secondaire);
+}
+.fiche__titre { font-size: 28px; margin: 4px 0 12px; }
+.fiche__titre:focus { outline: none; }
+.fiche__signale { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 16px; }
+.fiche h3 { font-size: 20px; margin: 20px 0 6px; }
+.fiche section p, .fiche__description { margin: 0; color: var(--texte-secondaire); }
+.fiche__note {
+  margin-top: 20px;
+  padding: 16px 18px;
+  border-radius: var(--rayon-petit);
+  background: var(--surface-secondaire);
+}
+.fiche__note p { margin: 0; }
+.fiche__note-titre { display: flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 600; margin-bottom: 6px !important; }
+.fiche__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 24px; }
+.fiche__actions .bouton { flex: 1 1 auto; }
+.fiche__message { margin: 12px 0 0; font-size: 16px; }
+/* Bouton « carnet » : pictogramme plein quand la structure est dans le carnet (pas la couleur seule). */
+[data-carnet] .icone--plein,
+[data-carnet][aria-pressed="true"] .icone--vide { display: none; }
+[data-carnet][aria-pressed="true"] .icone--plein { display: inline-block; }
+/* COMMIT-FIN J3-SE6 */
 /* COMMIT-DEBUT J3-SE7 · Niveau de détail dans la fiche et parcours proposé */
 .fiche__niveau { margin: 8px 0 18px; }
 .fiche__niveau .puce { padding: 6px 14px; font-size: 16px; min-height: 44px; }
