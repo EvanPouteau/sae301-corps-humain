@@ -104,5 +104,24 @@ class Parcours
     }
     // COMMIT-FIN J2-DO2
 
-
+    // COMMIT-DEBUT J3-DO3 · Parcours : les plus lancés (accueil « Parcours populaires »)
+    /**
+     * Parcours publics les plus lancés ces 30 derniers jours (table consultation, type « parcours »).
+     * À égalité (ou sans aucune consultation, au début), les officiels passent en premier.
+     */
+    public static function lirePopulaires(int $limite = 3): array
+    {
+        $lignes = Database::getInstance()->executer(
+            'SELECT p.*, COUNT(co.id) AS lancements
+             FROM parcours p
+             LEFT JOIN consultation co ON co.type = "parcours" AND co.cible = p.id
+                  AND co.date_consultation >= NOW() - INTERVAL 30 DAY
+             WHERE p.statut IN ("officiel", "publie")
+             GROUP BY p.id
+             ORDER BY lancements DESC, p.statut = "officiel" DESC, p.titre
+             LIMIT ' . max(1, $limite)
+        )->fetchAll();
+        return array_map(fn ($l) => new Parcours($l), $lignes);
+    }
+    // COMMIT-FIN J3-DO3
 }

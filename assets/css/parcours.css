@@ -96,3 +96,150 @@
   .questionnaire__pied .bouton { width: 100%; }
 }
 /* COMMIT-FIN J1-DO1 */
+/* COMMIT-DEBUT J3-DO3 · Liste des parcours, parcours guidé, écran de fin, parcours populaires */
+/* ---------- Cartes de parcours (liste et accueil) ---------- */
+.liste-parcours { padding-block: 40px 72px; }
+.liste-parcours__cartes, .populaires .grille { list-style: none; padding: 0; margin: 32px 0 0; }
+.carte-parcours { display: flex; flex-direction: column; gap: 8px; position: relative; }
+.carte-parcours p { margin: 0; }
+.carte-parcours h2, .carte-parcours h3 { font-size: 22px; margin: 4px 0; }
+.carte-parcours h2 a, .carte-parcours h3 a { color: var(--texte); text-decoration: none; }
+/* Toute la carte est cliquable, mais un seul lien est annoncé (celui du titre). */
+.carte-parcours h2 a::after, .carte-parcours h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.carte-parcours:hover { border-color: var(--accent); }
+.carte-parcours:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.carte-parcours a:focus-visible { outline: none; }
+.carte-parcours__infos { display: flex; align-items: center; gap: 6px; margin-top: auto !important; }
+.carte-parcours__infos .icone:not(:first-child) { margin-left: 12px; }
+.populaires { padding-block: 24px 72px; }
+.populaires__entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.populaires__entete h2 { margin: 0 0 8px; }
+.populaires__entete p { margin: 0; color: var(--texte-secondaire); }
+.populaires__entete a { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; min-height: 44px; }
+
+/* ---------- Parcours guidé (écran 05a) ---------- */
+.guide { display: flex; flex-direction: column; height: calc(100vh - var(--hauteur-entete)); min-height: 680px; }
+.guide__barre {
+  display: grid;
+  grid-template-columns: minmax(220px, auto) 1fr auto;
+  align-items: center;
+  gap: 24px;
+  padding: 14px clamp(16px, 3vw, 48px);
+  border-bottom: 1px solid var(--bordure);
+  background: var(--surface-elevee);
+}
+.guide__barre .surtitre { color: var(--accent); margin: 0; }
+.guide__titre { font-size: 20px; margin: 0; }
+.guide__progression p { margin: 4px 0 0; }
+.guide progress {
+  width: 100%;
+  height: 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-secondaire);
+  overflow: hidden;
+  appearance: none;
+}
+.guide progress::-webkit-progress-bar { background: var(--surface-secondaire); }
+.guide progress::-webkit-progress-value { background: var(--accent); border-radius: 999px; }
+.guide progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
+
+.guide__corps-de-page {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr) 370px;
+  gap: 24px;
+  padding: 24px clamp(16px, 2vw, 32px);
+}
+.guide__etapes h2, .guide__detail h2 { font-size: 24px; }
+.guide__etapes ol { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; }
+.guide__etape {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--rayon-petit);
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.guide__etape:hover { background: var(--surface-secondaire); }
+.guide__etape[aria-current="step"] { background: var(--surface-secondaire); font-weight: 600; }
+.guide__etape .meta { display: block; margin: 0; font-size: 16px; font-weight: 400; }
+.guide__numero {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--bordure-champ);
+  border-radius: 50%;
+  font-size: 16px;
+}
+.guide__etape[aria-current="step"] .guide__numero { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
+/* Étape faite : la coche remplace le numéro (forme + couleur). */
+.est-faite .guide__numero { background: var(--accent); border-color: var(--accent); color: transparent; position: relative; }
+.est-faite .guide__numero::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 13px;
+  border: solid var(--sur-accent);
+  border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.guide__scene { position: relative; }
+.guide__navigation {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 20px;
+  display: flex;
+  gap: 12px;
+  transform: translateX(-50%);
+}
+.guide__navigation .bouton { white-space: nowrap; }
+.guide__detail { display: flex; flex-direction: column; }
+.guide__detail .surtitre { color: var(--accent); margin: 0; }
+.guide__detail h2 { font-size: 32px; margin: 8px 0 16px; }
+.guide__detail h2:focus { outline: none; }
+.guide__commentaire { color: var(--texte-secondaire); }
+.guide__saviez { padding: 16px 18px; border-radius: var(--rayon-petit); background: var(--surface-secondaire); }
+.guide__saviez p { margin: 0; }
+.guide__saviez-titre { display: flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 600; margin-bottom: 6px !important; }
+.guide__actions { margin-top: auto; padding-top: 24px; display: grid; gap: 12px; justify-items: center; }
+.guide__actions .bouton--large { width: 100%; }
+.guide [data-carnet][aria-pressed="true"] { color: var(--statut-valide); }
+
+/* ---------- Écran de fin (05b) ---------- */
+.fin { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 32px; align-items: start; padding-block: 48px 72px; }
+.fin__bilan { padding: 48px; }
+.fin__pastille {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  margin: 0 0 28px;
+  border-radius: 50%;
+  background: var(--surface-secondaire);
+  color: var(--accent);
+}
+.fin__pastille .icone { width: 36px; height: 36px; }
+.fin__bilan .surtitre { color: var(--accent); }
+.fin__bilan h1 { font-size: 40px; }
+.fin__bilan h1:focus { outline: none; }
+.fin__structures { list-style: none; margin: 28px 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.fin__structure { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border: 1px solid var(--bordure); border-radius: var(--rayon-petit); }
+.fin__structure .pastille { flex: none; width: 36px; height: 36px; border-radius: 10px; }
+.fin__nom { flex: 1; font-weight: 600; }
+.fin__suite h2 { font-size: 28px; margin-top: 0; }
+.fin__autres { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.fin__autres .carte p { margin: 0; }
+.fin__autres h3 { margin: 8px 0; }
+/* COMMIT-FIN J3-DO3 */

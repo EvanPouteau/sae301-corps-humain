@@ -133,4 +133,27 @@ function puce(string $type, string $nom, string $valeur, string $libelle): strin
   </form>
 </section>
 <?php /* COMMIT-FIN J1-DO1 */ ?>
+<?php /* COMMIT-DEBUT J3-DO3 · Accueil : parcours populaires */ ?>
+<?php if (is_file(RACINE . '/public/parcours.php')): ?>
+<section class="conteneur populaires" aria-labelledby="titre-populaires">
+  <div class="populaires__entete">
+    <div>
+      <h2 id="titre-populaires">Parcours populaires</h2>
+      <p>Conçus par l'équipe pédagogique ou proposés par des visiteurs, puis validés.</p>
+    </div>
+    <a href="<?= e(url('public/parcours.php')) ?>">Tous les parcours<?= icone('chevron-droite', 'icone--petite') ?></a>
+  </div>
+  <ul class="grille grille--3">
+<?php foreach (Parcours::lirePopulaires(3) as $p): $d = $p->toArray(); ?>
+    <li class="carte carte-parcours">
+      <p><span class="etiquette-profil">Profil <?= e(mb_strtolower(LIBELLES['profil'][$d['profil_cible']])) ?></span></p>
+      <h3><a href="<?= e(url('public/parcours.php?id=' . $d['id'])) ?>"><?= e($d['titre']) ?></a></h3>
+      <p class="meta"><?= e(implode(', ', array_column(array_slice($d['etapes'], 0, 3), 'nom'))) ?><?= $d['nombre_etapes'] > 3 ? '…' : '' ?></p>
+      <p class="carte-parcours__infos meta"><?= icone('horloge', 'icone--petite') ?><?= $d['minutes'] ?> min <?= icone('parcours', 'icone--petite') ?><?= $d['nombre_etapes'] ?> étapes</p>
+    </li>
+<?php endforeach; ?>
+  </ul>
+</section>
+<?php endif; ?>
+<?php /* COMMIT-FIN J3-DO3 */ ?>
 <?php require RACINE . '/includes/footer.php'; ?>
