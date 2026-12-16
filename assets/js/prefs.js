@@ -187,3 +187,31 @@
   });
 })();
 // COMMIT-FIN J3-JU5
+// COMMIT-DEBUT J3-JU6 · Mon carnet : retirer un favori, se déconnecter
+(function () {
+  const base = () => document.querySelector('meta[name="base-url"]').content;
+
+  document.addEventListener('click', async (e) => {
+    const retirer = e.target.closest('[data-retirer-favori]');
+    if (retirer) {
+      const carte = retirer.closest('[data-favori]');
+      const nom = carte.querySelector('h3').textContent;
+      const reponse = await window.appelApi('api/favori.php', { methode: 'DELETE', donnees: { structure_id: Number(retirer.dataset.retirerFavori) } });
+      if (!reponse.ok) { window.annoncer(reponse.erreur); return; }
+      // Le focus passe à la carte suivante (ou au titre) pour ne pas se perdre au clavier.
+      const suivante = carte.nextElementSibling || carte.previousElementSibling;
+      carte.remove();
+      const compteur = document.querySelector('[data-nombre-favoris]');
+      if (compteur) compteur.textContent = String(Number(compteur.textContent) - 1);
+      (suivante?.querySelector('button, a') || document.getElementById('titre-favoris'))?.focus?.();
+      window.annoncer(`${nom} a été retiré de votre carnet.`);
+      return;
+    }
+    if (e.target.closest('[data-deconnexion-site]')) {
+      const reponse = await window.appelApi('api/connexion.php', { methode: 'DELETE' });
+      if (reponse.ok) window.location.href = `${base()}public/index.php`;
+      else window.annoncer(reponse.erreur);
+    }
+  });
+})();
+// COMMIT-FIN J3-JU6

@@ -602,3 +602,27 @@ main { flex: 1; }
   .compte__carte { padding: 20px; }
 }
 /* COMMIT-FIN J2-JU4 */
+/* COMMIT-DEBUT J3-JU6 · Mon carnet : sections, cartes de favoris, lignes avec statut */
+.carnet { padding-block: 40px 72px; }
+.carnet__entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 40px; }
+.carnet__entete h1 { margin: 0; }
+.carnet__entete .meta { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; }
+.carnet__section { margin-bottom: 48px; }
+.carnet__section h2 { font-size: 28px; }
+.carnet__titre-section { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.carnet__titre-section h2 { margin: 0; }
+.carnet__liste, .carnet__lignes { list-style: none; margin: 0; padding: 0; }
+.carnet__liste .carte { display: flex; flex-direction: column; gap: 8px; }
+.carnet__liste .carte > .ligne { margin-top: auto; }
+.carnet__lignes { display: grid; gap: 12px; }
+.carnet__ligne { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 16px; }
+.carnet__ligne h3 { margin: 0 0 4px; font-size: 20px; }
+.carnet__ligne .meta { margin: 0; }
+/* Calque d'une structure : pastille avec pictogramme + nom (jamais la couleur seule). */
+.etiquette-calque { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; font-weight: 600; color: var(--texte-secondaire); }
+.etiquette-calque .pastille { color: var(--surface-elevee); }
+@media (max-width: 860px) {
+  .carnet { padding-block: 24px 48px; }
+  .carnet__ligne { grid-template-columns: 1fr; justify-items: start; gap: 10px; }
+}
+/* COMMIT-FIN J3-JU6 */
