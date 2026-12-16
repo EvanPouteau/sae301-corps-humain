@@ -324,3 +324,40 @@
 .creation__choix .meta { font-size: 16px; }
 .creation__parametres .bouton--large { width: 100%; }
 /* COMMIT-FIN J4-DO5 */
+/* COMMIT-DEBUT J4-DO6 · Parcours sur mobile (390 px) : guidage, écran de fin, création */
+@media (max-width: 860px) {
+  /* Guidage (maquette M4) : barre compacte, le corps, puis l'étape ; la liste des étapes passe en bas. */
+  .guide { height: auto; min-height: 0; }
+  .guide__barre { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 10px 16px; }
+  .guide__barre .surtitre { display: none; }
+  .guide__titre { font-size: 18px; }
+  .guide__progression { grid-column: 1 / -1; grid-row: 2; }
+  .guide__progression p { font-size: 15px; }
+  .guide__corps-de-page { display: flex; flex-direction: column; gap: 16px; padding: 12px 16px 24px; }
+  .guide__scene { order: -2; height: min(56vh, 460px); min-height: 360px; }
+  .guide__detail { order: -1; }
+  /* Les deux boutons se partagent la largeur ; ils peuvent passer sur deux lignes plutôt que déborder. */
+  .guide__navigation { left: 12px; right: 12px; bottom: 12px; transform: none; }
+  .guide__navigation .bouton { flex: 1; min-width: 0; padding-inline: 12px; font-size: 16px; white-space: normal; line-height: 1.2; }
+  .guide .visite__calques { display: flex; left: 12px; right: 12px; top: 12px; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .guide .calque-carte { flex: 0 0 auto; font-size: 16px; }
+  .guide .panneau { padding: 20px 16px; overflow: visible; }
+
+  /* Écran de fin : une colonne. */
+  .fin { grid-template-columns: 1fr; padding-block: 24px 40px; }
+  .fin__bilan { padding: 24px 20px; }
+  .fin__bilan h1 { font-size: 30px; }
+  .fin__structures { grid-template-columns: 1fr; }
+
+  /* Créer mon parcours (maquette M5) : une colonne dans l'ordre du formulaire (favoris, étapes, paramètres). */
+  .creation { padding-block: 24px 40px; }
+  .creation__grille { display: flex; flex-direction: column; }
+  .creation__etape { grid-template-columns: auto minmax(0, 1fr); padding: 12px; }
+  .creation__poignee { display: none; }
+  .creation__boutons { grid-column: 2; }
+  .creation__ajout .ligne { flex-wrap: wrap; }
+  .creation__ajout select { flex-basis: 100%; }
+
+  .liste-parcours { padding-block: 24px 40px; }
+}
+/* COMMIT-FIN J4-DO6 */
