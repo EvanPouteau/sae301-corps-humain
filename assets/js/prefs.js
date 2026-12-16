@@ -162,3 +162,28 @@
   });
 })();
 // COMMIT-FIN J2-JU4
+// COMMIT-DEBUT J3-JU5 · Préférences enregistrées dans la session et dans le compte
+// À chaque changement, les préférences partent à l'API : en session pour tous,
+// et dans la base si le visiteur est connecté (rendu V6). On retient la dernière version
+// bien reçue par le serveur : si un envoi a été coupé (changement de page), la page
+// suivante le refait.
+(function () {
+  const CLE_ENVOI = 'insideout-prefs-envoyees';
+  const aEnvoyer = (prefs) => ({ profil: prefs.profil, niveau: prefs.niveau, duree: prefs.duree, theme: prefs.theme, corps: prefs.corps });
+  const dejaEnvoye = () => { try { return sessionStorage.getItem(CLE_ENVOI); } catch { return null; } };
+
+  async function envoyer(prefs) {
+    const donnees = aEnvoyer(prefs);
+    if (dejaEnvoye() === JSON.stringify(donnees)) return; // rien de neuf pour le serveur (ex. calques)
+    const reponse = await window.appelApi('api/compte.php', { methode: 'PUT', donnees });
+    if (reponse.ok) {
+      try { sessionStorage.setItem(CLE_ENVOI, JSON.stringify(donnees)); } catch { /* stockage bloqué */ }
+    }
+  }
+
+  document.addEventListener('prefs', (e) => envoyer(e.detail));
+  document.addEventListener('DOMContentLoaded', () => {
+    envoyer(window.Prefs.lire());
+  });
+})();
+// COMMIT-FIN J3-JU5

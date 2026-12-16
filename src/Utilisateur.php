@@ -179,5 +179,25 @@ class Utilisateur
         ] + $this->preferences();
     }
     // COMMIT-FIN J2-JU3
-
+    // COMMIT-DEBUT J3-JU5 · Utilisateur : suppression du compte
+    /**
+     * Supprime le compte. Les favoris partent avec lui (clé étrangère en cascade) ; les signalements
+     * restent, sans auteur. Ses parcours non publiés sont supprimés ; ses parcours publiés restent
+     * en ligne sans auteur (rendu §5.5 : « un parcours publié reste quand le compte est supprimé »).
+     */
+    public function supprimer(): void
+    {
+        $pdo = Database::getInstance()->getPdo();
+        $pdo->beginTransaction();
+        try {
+            Database::getInstance()->executer('DELETE FROM parcours WHERE auteur_id = ? AND statut <> "publie"', [$this->id]);
+            Database::getInstance()->executer('DELETE FROM utilisateur WHERE id = ?', [$this->id]);
+            $pdo->commit();
+        } catch (Throwable $erreur) {
+            $pdo->rollBack();
+            throw $erreur;
+        }
+    }
+    // COMMIT-FIN J3-JU5
 }
+
