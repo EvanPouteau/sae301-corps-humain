@@ -136,3 +136,63 @@
   .indicateur__valeur { font-size: 28px; }
 }
 /* COMMIT-FIN J2 */
+
+/* COMMIT-DEBUT J3 · Barre d'outils, tableau des structures et formulaire de fiche */
+.outils { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; }
+.outils__recherche { position: relative; flex: 0 1 320px; }
+.outils__recherche .icone { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--texte-secondaire); }
+.outils__recherche input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px 0 46px;
+  border: 1.5px solid var(--bordure-champ);
+  border-radius: 999px;
+  background: var(--surface-elevee);
+  color: var(--texte);
+  font: inherit;
+}
+.outils__nouveau { margin-left: auto; }
+
+.table-conteneur { padding: 0; overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 17px; }
+.table th, .table td { padding: 12px 20px; text-align: left; border-bottom: 1px solid var(--bordure); vertical-align: middle; }
+.table thead th { background: var(--surface-secondaire); color: var(--texte-secondaire); font-weight: 600; font-size: 16px; }
+.table tbody th { font-weight: 600; }
+.table tr[aria-current="true"] { background: var(--surface-secondaire); }
+.table .pastille { color: var(--surface-elevee); vertical-align: middle; }
+.table__actions { display: flex; gap: 8px; white-space: nowrap; }
+.table__vide { padding: 20px; margin: 0; }
+
+.formulaire-admin { margin-top: 32px; padding: 32px; }
+.formulaire-admin .surtitre { color: var(--accent); margin: 0; }
+.formulaire-admin h2 { margin: 4px 0 24px; }
+.formulaire-admin h2:focus { outline: none; }
+.formulaire-admin select { min-height: 48px; }
+.formulaire-admin__notes { border: 0; padding: 0; margin: 8px 0 0; }
+.formulaire-admin__notes legend { font-size: 20px; margin-bottom: 12px; }
+.formulaire-admin__actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; margin-top: 16px; }
+.formulaire-admin__actions .bouton--danger { margin-right: auto; }
+
+@media (max-width: 860px) {
+  .outils__recherche { flex-basis: 100%; }
+  .outils__nouveau { margin-left: 0; }
+  .formulaire-admin { padding: 20px; }
+}
+/* COMMIT-FIN J3-MA3 */
+
+/* COMMIT-DEBUT J3-MA4 · Glossaire de l'administration */
+.glossaire-admin { margin-bottom: 24px; }
+.glossaire-admin h2 { display: flex; align-items: center; gap: 12px; font-size: 24px; margin: 0 0 16px; }
+.glossaire-admin h2 .pastille { color: var(--surface-elevee); }
+.glossaire-admin__liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.glossaire-admin__sous { padding-left: 32px; border-left: 3px solid var(--couleur-calque); margin-left: 12px; }
+.glossaire-admin__ligne { display: grid; grid-template-columns: minmax(200px, 2fr) minmax(160px, 1fr) 8em auto; align-items: end; gap: 16px; }
+.glossaire-admin__ligne .champ { margin-bottom: 8px; }
+.glossaire-admin__ligne input, .glossaire-admin__ligne select { width: 100%; min-height: 48px; }
+.glossaire-admin__compte { margin: 0 0 20px; }
+.glossaire-admin__ligne .bouton { margin-bottom: 8px; }
+@media (max-width: 860px) {
+  .glossaire-admin__ligne { grid-template-columns: 1fr; align-items: start; gap: 0; }
+  .glossaire-admin__compte { margin-bottom: 8px; }
+}
+/* COMMIT-FIN J3 */
