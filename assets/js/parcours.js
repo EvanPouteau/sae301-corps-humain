@@ -207,3 +207,177 @@ async function demarrer() {
 
 document.addEventListener('DOMContentLoaded', demarrer);
 // COMMIT-FIN J3-DO3
+// COMMIT-DEBUT J4-DO5 · Créer mon parcours : étapes (flèches, glisser-déposer, clavier), brouillon, envoi
+const creation = document.querySelector('[data-creation]');
+
+if (creation) {
+  const formulaire = creation.querySelector('[data-formulaire-parcours]');
+  const liste = creation.querySelector('[data-liste-etapes]');
+  const modele = document.getElementById('modele-etape');
+  const CLE_BROUILLON = `insideout-brouillon-${creation.dataset.creation || 'nouveau'}`;
+  const MINUTES = { courte: 15, moyenne: 30, longue: 60 };
+
+  /** Renumérote les étapes et met à jour les libellés des boutons (lus par les lecteurs d'écran). */
+  function renumeroter() {
+    const items = [...liste.children];
+    items.forEach((li, i) => {
+      const nom = li.querySelector('.creation__nom').textContent;
+      li.querySelector('.creation__numero').textContent = String(i + 1);
+      li.querySelector('[data-libelle-commentaire]').textContent = `Commentaire de l'étape ${i + 1} : ${nom}`;
+      li.querySelector('[data-monter] .visuellement-cache').textContent = `Monter ${nom}`;
+      li.querySelector('[data-descendre] .visuellement-cache').textContent = `Descendre ${nom}`;
+      li.querySelector('[data-retirer] .visuellement-cache').textContent = `Retirer ${nom}`;
+      li.querySelector('[data-monter]').disabled = i === 0;
+      li.querySelector('[data-descendre]').disabled = i === items.length - 1;
+    });
+    creation.querySelector('[data-nombre-etapes]').textContent = String(items.length);
+    // Un favori déjà dans le parcours affiche « Ajouté » (le bouton reste utilisable pour l'ajouter deux fois).
+    const presents = new Set(items.map((li) => li.dataset.structure));
+    for (const bouton of creation.querySelectorAll('[data-ajouter-etape]')) {
+      bouton.querySelector('[data-libelle]').textContent = presents.has(bouton.dataset.ajouterEtape) ? 'Ajouté' : 'Ajouter';
+    }
+    majDuree();
+    enregistrerBrouillon();
+  }
+
+  function ajouterEtape(structureId, nom, commentaire = '') {
+    const li = modele.content.firstElementChild.cloneNode(true);
+    li.dataset.structure = String(structureId);
+    li.querySelector('.creation__nom').textContent = nom;
+    const zone = li.querySelector('textarea');
+    zone.value = commentaire ?? '';
+    zone.id = `commentaire-${Date.now()}-${liste.children.length}`;
+    li.querySelector('[data-libelle-commentaire]').htmlFor = zone.id;
+    liste.append(li);
+    renumeroter();
+    return li;
+  }
+
+  function majDuree() {
+    const duree = formulaire.elements.duree.value;
+    const n = liste.children.length;
+    creation.querySelector('[data-resume-duree] span').textContent = `Durée estimée : ${MINUTES[duree] ?? '—'} min · ${n} étape${n > 1 ? 's' : ''}`;
+  }
+
+  // Flèches et corbeille : le focus reste sur le bouton de l'étape déplacée (on ne se perd pas au clavier).
+  liste.addEventListener('click', (e) => {
+    const li = e.target.closest('li');
+    if (!li) return;
+    const nom = li.querySelector('.creation__nom').textContent;
+    if (e.target.closest('[data-monter]') && li.previousElementSibling) {
+      li.previousElementSibling.before(li);
+      renumeroter();
+      li.querySelector(li.previousElementSibling ? '[data-monter]' : '[data-descendre]').focus();
+      window.annoncer(`${nom} : étape ${[...liste.children].indexOf(li) + 1}`);
+    } else if (e.target.closest('[data-descendre]') && li.nextElementSibling) {
+      li.nextElementSibling.after(li);
+      renumeroter();
+      li.querySelector(li.nextElementSibling ? '[data-descendre]' : '[data-monter]').focus();
+      window.annoncer(`${nom} : étape ${[...liste.children].indexOf(li) + 1}`);
+    } else if (e.target.closest('[data-retirer]')) {
+      const voisin = li.nextElementSibling || li.previousElementSibling;
+      li.remove();
+      renumeroter();
+      (voisin?.querySelector('textarea') || creation.querySelector('[data-choix-glossaire]')).focus();
+      window.annoncer(`${nom} retiré du parcours`);
+    }
+  });
+
+  // Glisser-déposer à la souris ; les flèches restent l'équivalent clavier.
+  let deplace = null;
+  liste.addEventListener('dragstart', (e) => {
+    deplace = e.target.closest('li');
+    deplace?.classList.add('est-deplace');
+  });
+  liste.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    const cible = e.target.closest('li');
+    if (!deplace || !cible || cible === deplace) return;
+    const avant = e.clientY < cible.getBoundingClientRect().top + cible.offsetHeight / 2;
+    if (avant) cible.before(deplace); else cible.after(deplace);
+  });
+  liste.addEventListener('dragend', () => {
+    deplace?.classList.remove('est-deplace');
+    deplace = null;
+    renumeroter();
+  });
+
+  creation.addEventListener('click', (e) => {
+    const favori = e.target.closest('[data-ajouter-etape]');
+    if (favori) {
+      ajouterEtape(favori.dataset.ajouterEtape, favori.dataset.nom);
+      window.annoncer(`${favori.dataset.nom} ajouté au parcours`);
+    }
+    if (e.target.closest('[data-ajouter-glossaire]')) {
+      const choix = creation.querySelector('[data-choix-glossaire]');
+      const option = choix.selectedOptions[0];
+      if (!choix.value) { choix.focus(); return; }
+      ajouterEtape(choix.value, option.textContent);
+      window.annoncer(`${option.textContent} ajouté au parcours`);
+      choix.value = '';
+    }
+  });
+
+  // ---------- Brouillon gardé dans le navigateur ----------
+  function lireFormulaire() {
+    return {
+      titre: formulaire.elements.titre.value,
+      profil_cible: formulaire.elements.profil_cible.value,
+      duree: formulaire.elements.duree.value,
+      proposer: formulaire.elements.visibilite.value === 'public',
+      etapes: [...liste.children].map((li) => ({
+        structure_id: Number(li.dataset.structure),
+        nom: li.querySelector('.creation__nom').textContent,
+        commentaire: li.querySelector('textarea').value,
+      })),
+    };
+  }
+  function enregistrerBrouillon() {
+    try {
+      localStorage.setItem(CLE_BROUILLON, JSON.stringify(lireFormulaire()));
+      const heure = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      creation.querySelector('[data-brouillon]').textContent = `Brouillon enregistré à ${heure}`;
+    } catch { /* stockage indisponible : pas de brouillon */ }
+  }
+  function remplir(d) {
+    formulaire.elements.titre.value = d.titre ?? '';
+    for (const champ of ['profil_cible', 'duree']) {
+      const radio = formulaire.querySelector(`input[name="${champ}"][value="${d[champ]}"]`);
+      if (radio) radio.checked = true;
+    }
+    if (d.proposer || ['en_attente', 'publie'].includes(d.statut)) formulaire.querySelector('input[value="public"]').checked = true;
+    for (const etape of d.etapes ?? []) ajouterEtape(etape.structure_id, etape.nom, etape.commentaire);
+  }
+  let brouillon = null;
+  try { brouillon = JSON.parse(localStorage.getItem(CLE_BROUILLON) || 'null'); } catch { brouillon = null; }
+  remplir(brouillon ?? JSON.parse(creation.dataset.parcours || 'null') ?? {});
+  formulaire.addEventListener('input', enregistrerBrouillon);
+  formulaire.addEventListener('change', () => { majBouton(); majDuree(); enregistrerBrouillon(); });
+
+  function majBouton() {
+    const proposer = formulaire.elements.visibilite.value === 'public';
+    formulaire.querySelector('[data-enregistrer]').textContent = proposer ? 'Enregistrer et proposer' : 'Enregistrer';
+  }
+  majBouton();
+  majDuree();
+
+  // ---------- Envoi : POST (nouveau) ou PUT ?id= (modification) ----------
+  formulaire.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const donnees = lireFormulaire();
+    if (donnees.etapes.length < 2) {
+      window.afficherErreurs(formulaire, { ok: false, erreur: 'Un parcours doit compter au moins deux étapes.', champs: { etapes: 'Un parcours doit compter au moins deux étapes.' } });
+      return;
+    }
+    const id = creation.dataset.creation;
+    const reponse = await window.appelApi(`api/parcours.php${id ? `?id=${id}` : ''}`, { methode: id ? 'PUT' : 'POST', donnees });
+    window.afficherErreurs(formulaire, reponse);
+    if (!reponse.ok) return;
+    try { localStorage.removeItem(CLE_BROUILLON); } catch { /* rien à effacer */ }
+    window.location.href = `${BASE}public/carnet.php#titre-mes-parcours`;
+  });
+  creation.querySelector('[data-annuler]').addEventListener('click', () => {
+    try { localStorage.removeItem(CLE_BROUILLON); } catch { /* rien à effacer */ }
+  });
+}
+// COMMIT-FIN J4-DO5

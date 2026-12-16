@@ -29,6 +29,48 @@ switch (methode_api()) {
         repondre_json(array_map(fn (Parcours $p) => $p->toArray(), $liste));
         // no break : repondre_json() termine le script.
 // COMMIT-FIN J2-DO2
+// COMMIT-DEBUT J4-DO5 · API parcours : création privée, modification, proposition, suppression
+    case 'POST':
+        // Création par un visiteur connecté : privé par défaut, « en attente » s'il le propose (règle 6).
+        $auteurId = exiger_connecte();
+        $donnees = lire_json();
+        $erreurs = Parcours::valider($donnees);
+        if ($erreurs) {
+            erreur_json(reset($erreurs), 400, $erreurs);
+        }
+        $parcours = Parcours::creer($auteurId, $donnees, !empty($donnees['proposer']) ? 'en_attente' : 'prive');
+        repondre_json($parcours->toArray(), 201);
+        // no break
+    case 'PUT':
+    case 'DELETE':
+        // Règle 9 : on ne touche qu'à ses propres parcours ; ceux des autres sont « introuvables » (404).
+        $auteurId = exiger_connecte();
+        $parcours = Parcours::lire((int) ($_GET['id'] ?? 0));
+        if ($parcours === null || $parcours->getAuteurId() !== $auteurId) {
+            erreur_json('Ce parcours n’existe pas.', 404);
+        }
+        if ($_SERVER['REQUEST_METHOD'] === 'DELETE') {
+            $parcours->supprimer();
+            repondre_json(['id' => $parcours->getId()]);
+        }
+        if (($_GET['action'] ?? '') === 'proposer') {
+            if (!$parcours->proposer()) {
+                erreur_json('Ce parcours est déjà proposé ou publié.', 409);
+            }
+            repondre_json($parcours->toArray());
+        }
+        $donnees = lire_json();
+        $erreurs = Parcours::valider($donnees);
+        if ($erreurs) {
+            erreur_json(reset($erreurs), 400, $erreurs);
+        }
+        $parcours->modifier($donnees);
+        if (!empty($donnees['proposer'])) {
+            $parcours->proposer();
+        }
+        repondre_json($parcours->toArray());
+        // no break
+// COMMIT-FIN J4-DO5
     default:
         erreur_json('Méthode non autorisée.', 405);
 }
