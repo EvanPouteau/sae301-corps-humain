@@ -381,3 +381,20 @@ if (creation) {
   });
 }
 // COMMIT-FIN J4-DO5
+// COMMIT-DEBUT J5-DO7 · Parcours guidé : flèches gauche/droite du clavier pour changer d'étape
+if (guide) {
+  const precedente = guide.querySelector('[data-precedente]');
+  const suivante = guide.querySelector('[data-suivante]');
+  // Annoncé par les lecteurs d'écran avec le nom du bouton.
+  precedente.setAttribute('aria-keyshortcuts', 'ArrowLeft');
+  suivante.setAttribute('aria-keyshortcuts', 'ArrowRight');
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // Pas pendant une saisie, ni dans la liste des étapes (qui se parcourt déjà au clavier), ni une fois le parcours fini.
+    if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable], [data-liste-etapes]')) return;
+    if (!document.contains(suivante)) return;
+    if (e.key === 'ArrowRight' && !suivante.disabled) { e.preventDefault(); suivante.click(); }
+    if (e.key === 'ArrowLeft' && !precedente.disabled) { e.preventDefault(); precedente.click(); }
+  });
+}
+// COMMIT-FIN J5-DO7
