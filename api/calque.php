@@ -16,6 +16,16 @@ $lireCalque = function (string $nom): array {
 };
 // COMMIT-FIN J2-SE2
 
+// COMMIT-DEBUT J3-SE5 · Calque : activation enregistrée pour les statistiques (règle 14)
+// Le calque activé est compté avec le profil du visiteur, sans donnée personnelle.
+// La réponse est revalidée à chaque appel (ETag) : l'appel atteint donc toujours le serveur,
+// qui répond 304 sans corps si rien n'a changé.
+$lireCalque = function (string $nom) use ($lireCalque): array {
+    Consultation::enregistrer('calque', $nom, preference('profil'));
+    return $lireCalque($nom);
+};
+// COMMIT-FIN J3-SE5
+
 switch (methode_api()) {
     case 'GET':
         $nom = $_GET['nom'] ?? '';

@@ -32,3 +32,14 @@ switch (methode_api()) {
     default:
         erreur_json('Méthode non autorisée.', 405);
 }
+// COMMIT-DEBUT J3-SE5 · Fiche : favori de l'utilisateur et consultation enregistrée (règle 14)
+// On enveloppe la construction de la fiche : chaque fiche ouverte est comptée avec le profil
+// (sans donnée personnelle), et un utilisateur connecté sait si elle est déjà dans son carnet.
+$construireFiche = function (Structure $structure) use ($construireFiche): array {
+    $fiche = $construireFiche($structure);
+    $utilisateurId = utilisateur_id();
+    $fiche['favori'] = $utilisateurId !== null && Favori::existe($utilisateurId, $structure->getId());
+    Consultation::enregistrer('structure', $structure->getIdSvg(), $fiche['profil']);
+    return $fiche;
+};
+// COMMIT-FIN J3-SE5

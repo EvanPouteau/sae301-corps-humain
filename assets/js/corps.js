@@ -177,3 +177,214 @@ auDemarrage.push(async (corps) => {
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', majTheme);
 });
 // COMMIT-FIN J2-SE4
+// COMMIT-DEBUT J3-SE6 · Fiche d'une structure : chargée selon le profil et le niveau, carnet, signalement
+import { ouvrirSignalement } from './signalement.js';
+
+const NOMS_CALQUES = { squelette: 'Squelette', muscles: 'Muscles', organes: 'Organes', systeme_nerveux: 'Système nerveux' };
+const NOMS_PROFILS = { sportif: 'sportif', etudiant: 'étudiant', curieux: 'curieux' };
+const panneauFiche = zone?.querySelector('#panneau-fiche');
+const contenuAide = panneauFiche?.innerHTML;
+let ficheOuverte = null; // id en base de la structure affichée
+
+/** Ouvre la fiche d'une structure (id en base). Les textes passent par textContent (pas de HTML injecté). */
+async function afficherFiche(id) {
+  if (!id || id === ficheOuverte) return;
+  ficheOuverte = id;
+  const prefs = window.Prefs.lire();
+  const reponse = await window.appelApi(`api/structure.php?id=${id}&profil=${prefs.profil}&niveau=${prefs.niveau}`);
+  if (ficheOuverte !== id) return; // une autre fiche a été demandée entretemps
+  if (!reponse.ok) {
+    ficheOuverte = null;
+    window.annoncer(reponse.erreur);
+    return;
+  }
+  const fiche = reponse.data;
+  const vue = document.getElementById('modele-fiche').content.cloneNode(true);
+  const article = vue.querySelector('.fiche');
+  const remplir = (cle, texte) => {
+    const bloc = article.querySelector(`[data-bloc="${cle}"]`);
+    bloc.hidden = !texte;
+    article.querySelector(`[data-${cle}]`).textContent = texte ?? '';
+  };
+  article.classList.add(`calque-${fiche.calque}`);
+  article.dataset.structure = fiche.id;
+  article.querySelector('[data-calque]').textContent = `Calque · ${NOMS_CALQUES[fiche.calque]}`;
+  article.querySelector('[data-nom]').textContent = fiche.nom;
+  article.querySelector('[data-description]').textContent = fiche.description;
+  article.querySelector('[data-signale]').hidden = !fiche.signale;
+  remplir('role', fiche.role);
+  remplir('position', fiche.position);
+  // Règle 4 : sans note pour le profil du visiteur, la description générale suffit.
+  remplir('note', fiche.note?.texte);
+  article.querySelector('[data-note-titre]').textContent = `Pour le profil ${NOMS_PROFILS[fiche.profil]}`;
+  majBoutonCarnet(article, fiche.favori);
+  panneauFiche.replaceChildren(vue);
+  panneauFiche.dataset.ouvert = '';
+  window.annoncer(`Fiche ouverte : ${fiche.nom}`);
+  document.dispatchEvent(new CustomEvent('fiche', { detail: fiche }));
+}
+
+function fermerFiche() {
+  ficheOuverte = null;
+  panneauFiche.innerHTML = contenuAide;
+  delete panneauFiche.dataset.ouvert;
+  document.dispatchEvent(new CustomEvent('fiche', { detail: null }));
+}
+
+/** Une pièce du corps sans fiche (ex. un os non décrit) : on le dit au lieu de rester muet. */
+function afficherSansFiche(nom) {
+  ficheOuverte = null;
+  const message = document.createElement('p');
+  message.className = 'alerte';
+  message.textContent = `« ${nom} » n'a pas encore de fiche. Choisissez une structure du glossaire.`;
+  panneauFiche.replaceChildren(message);
+}
+
+function majBoutonCarnet(article, dansLeCarnet) {
+  const bouton = article.querySelector('[data-carnet]');
+  bouton.setAttribute('aria-pressed', String(Boolean(dansLeCarnet)));
+  bouton.querySelector('[data-carnet-libelle]').textContent = dansLeCarnet ? 'Dans votre carnet' : 'Ajouter au carnet';
+}
+
+// « Ajouter au carnet » : 201 ajouté, 401 il faut un compte, 409 déjà présent. Un second clic retire.
+async function basculerCarnet(article) {
+  const id = Number(article.dataset.structure);
+  const present = article.querySelector('[data-carnet]').getAttribute('aria-pressed') === 'true';
+  const reponse = await window.appelApi('api/favori.php', { methode: present ? 'DELETE' : 'POST', donnees: { structure_id: id } });
+  const message = article.querySelector('[data-message-carnet]');
+  message.hidden = false;
+  if (reponse.statut === 401) {
+    const retour = encodeURIComponent(`${window.location.pathname}?structure=${id}`);
+    message.innerHTML = `Connectez-vous pour ajouter cette structure à votre carnet. <a href="${BASE}public/connexion.php?retour=${retour}">Se connecter</a>`;
+    return;
+  }
+  if (!reponse.ok && reponse.statut !== 409) {
+    message.textContent = reponse.erreur;
+    return;
+  }
+  majBoutonCarnet(article, !present);
+  message.textContent = present ? 'Retiré de votre carnet.' : 'Ajouté à votre carnet.';
+  window.annoncer(message.textContent);
+}
+
+panneauFiche?.addEventListener('click', (e) => {
+  const article = e.target.closest('.fiche');
+  if (!article) return;
+  if (e.target.closest('[data-fermer-fiche]')) {
+    fermerFiche();
+    corps?.selectionner(null, { cadrer: false });
+  }
+  else if (e.target.closest('[data-carnet]')) basculerCarnet(article);
+  else if (e.target.closest('[data-signaler]')) ouvrirSignalement(Number(article.dataset.structure));
+});
+
+// Après un signalement envoyé, la fiche affiche tout de suite la mention « Signalé ».
+document.addEventListener('signalement', (e) => {
+  const article = panneauFiche?.querySelector(`.fiche[data-structure="${e.detail.structure_id}"]`);
+  if (article) article.querySelector('[data-signale]').hidden = false;
+});
+
+auDemarrage.push(async (corps) => {
+  // Glossaire : ouvre la fiche, avec ou sans corps 3D (le glossaire suffit pour tout consulter).
+  zone.querySelector('#glossaire').addEventListener('activation', (e) => afficherFiche(e.detail.id));
+  if (!corps) return;
+  corps.addEventListener('selection', (e) => {
+    if (!e.detail) fermerFiche();
+    else if (e.detail.sansFiche) afficherSansFiche(e.detail.nom);
+    else afficherFiche(e.detail.idBase);
+  });
+});
+// COMMIT-FIN J3-SE6
+// COMMIT-DEBUT J3-SE7 · Niveau de détail dans la fiche, liens directs (?structure=), clavier et parcours proposé
+const PROFILS_LIBELLES = { sportif: 'Sportif', etudiant: 'Étudiant', curieux: 'Curieux' };
+const NIVEAUX_LIBELLES = { decouverte: 'Découverte', detaille: 'Détaillé' };
+
+function majRappel() {
+  const rappel = zone?.querySelector('#rappel-choix');
+  if (!rappel) return;
+  const prefs = window.Prefs.lire();
+  rappel.textContent = `${PROFILS_LIBELLES[prefs.profil]} · ${NIVEAUX_LIBELLES[prefs.niveau]}`;
+}
+majRappel();
+
+// À chaque fiche ouverte, on insère les deux boutons « Découverte / Détaillé » sous le titre
+// et on synchronise la sélection dans le glossaire (le clic 3D met aussi à jour l'arbre).
+document.addEventListener('fiche', (e) => {
+  const fiche = e.detail;
+  if (!fiche) return;
+  glossaire?.marquerActif(fiche.id);
+  const article = panneauFiche.querySelector('.fiche');
+  const blocNiveau = document.getElementById('modele-niveau').content.cloneNode(true);
+  for (const radio of blocNiveau.querySelectorAll('input')) {
+    radio.checked = radio.value === fiche.niveau;
+    radio.addEventListener('change', async () => {
+      await window.Prefs.ecrire({ niveau: radio.value });
+      majRappel();
+      ficheOuverte = null;
+      afficherFiche(fiche.id);
+    });
+  }
+  article.querySelector('.fiche__titre').after(blocNiveau);
+});
+
+// Échap ferme la fiche (règle 15 : navigation complète au clavier).
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && ficheOuverte) {
+    fermerFiche();
+    corps?.selectionner(null, { cadrer: false });
+  }
+});
+
+// Liens directs depuis le carnet ou le tableau de bord : ?structure=12 ou ?calque=muscles.
+auDemarrage.push(async (corps) => {
+  const params = new URLSearchParams(window.location.search);
+  const calque = params.get('calque');
+  if (calque) {
+    const caseCalque = zone.querySelector(`input[data-calque="${calque}"]`);
+    if (caseCalque && !caseCalque.checked) caseCalque.click();
+  }
+  const idStructure = Number(params.get('structure'));
+  if (idStructure) {
+    await afficherFiche(idStructure);
+    const s = corps?.catalogue.find((x) => x.idBase === idStructure);
+    if (s) corps.selectionner(s.id);
+  }
+});
+
+// Parcours proposé (V1) : quand aucune fiche n'est ouverte, le panneau de droite affiche le
+// parcours adapté au profil et au niveau du visiteur, s'il a déjà enregistré ses choix.
+let contenuParDefaut = contenuAide;
+async function chargerParcoursPropose() {
+  const prefs = window.Prefs.lire();
+  if (!prefs.choisi) return;
+  const reponse = await window.appelApi(`api/parcours.php?profil=${prefs.profil}&niveau=${prefs.niveau}`);
+  if (!reponse.ok || !reponse.data.propose) return;
+  const { propose, autres } = reponse.data;
+  const vue = document.getElementById('modele-parcours-propose').content.cloneNode(true);
+  vue.querySelector('[data-titre]').textContent = propose.titre;
+  vue.querySelector('[data-minutes]').textContent = `${propose.duree_minutes} min`;
+  vue.querySelector('[data-etapes]').textContent = `${propose.etapes.length} étapes`;
+  const liste = vue.querySelector('[data-liste]');
+  for (const etape of propose.etapes) {
+    const li = document.createElement('li');
+    li.textContent = etape.nom;
+    liste.append(li);
+  }
+  vue.querySelector('[data-autres]').textContent = autres.length
+    ? `${autres.length} autre${autres.length > 1 ? 's' : ''} parcours disponible${autres.length > 1 ? 's' : ''}.`
+    : '';
+  const lienDemarrer = vue.querySelector('[data-demarrer]');
+  if (lienDemarrer) lienDemarrer.href = `${lienDemarrer.getAttribute('href')}?id=${propose.id}`;
+  const conteneur = document.createElement('div');
+  conteneur.append(vue);
+  contenuParDefaut = conteneur.innerHTML;
+  if (!ficheOuverte) panneauFiche.innerHTML = contenuParDefaut;
+}
+
+// Lorsque la fiche est fermée, on réaffiche le parcours proposé (et non le seul message d'aide).
+document.addEventListener('fiche', (e) => {
+  if (!e.detail && contenuParDefaut !== contenuAide) panneauFiche.innerHTML = contenuParDefaut;
+});
+
+auDemarrage.push(chargerParcoursPropose);
+// COMMIT-FIN J3-SE7
