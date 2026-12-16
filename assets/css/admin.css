@@ -1,0 +1,334 @@
+/* assets/css/admin.css : mise en page de l'administration (barre latérale bleu nuit, en-tête mobile).
+   Propriétaire : Manon · écrans 06, 07, 10, 11, M7, M8 · A1 à A6
+   S'appuie sur les jetons de base.css ; la barre latérale reste sombre dans les deux thèmes. */
+
+/* COMMIT-DEBUT J1 · Cadre de l'administration : barre latérale et en-tête mobile */
+.admin__cadre {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+/* Barre latérale : bleu de la maquette (écran 10) dans les deux thèmes, texte blanc (contraste ≥ 7:1). */
+.admin__barre {
+  --barre-fond: #173A8A;
+  --barre-texte: #E8EDF5;
+  --barre-actif: #2D52AD;
+  background: var(--barre-fond);
+  color: var(--barre-texte);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.admin__haut { display: flex; align-items: center; gap: 12px; }
+.admin__logo img { display: block; height: 31px; width: auto; }
+.admin__titre-mobile { display: none; margin: 0; }
+.admin__menu-bouton { display: none; }
+
+.admin__menu { display: flex; flex-direction: column; justify-content: space-between; flex: 1; }
+.admin__menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.admin__menu a,
+.admin__lien {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: var(--rayon-petit);
+  color: var(--barre-texte);
+  text-decoration: none;
+  font: inherit;
+  background: none;
+  border: 0;
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+}
+.admin__menu a:hover,
+.admin__lien:hover { background: rgba(255, 255, 255, .08); }
+.admin__menu a[aria-current="page"] { background: var(--barre-actif); color: #FFFFFF; font-weight: 600; }
+.admin__menu a:focus-visible,
+.admin__lien:focus-visible,
+.admin__barre .bouton:focus-visible { outline-color: #7EA6F2; }
+.admin__menu-bas { border-top: 1px solid rgba(255, 255, 255, .16); padding-top: 12px; }
+.admin__compte {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+  opacity: .9;
+}
+
+.admin__contenu {
+  padding: 32px 40px 64px;
+  max-width: 1400px;
+  width: 100%;
+}
+.admin__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.admin__entete h1 { font-size: 40px; margin: 0 0 4px; }
+.admin__entete p { margin: 0; }
+
+/* Mobile (écrans M7, M8) : barre du haut « ADMINISTRATION / titre » et menu déroulant. */
+@media (max-width: 860px) {
+  .admin__cadre { grid-template-columns: 1fr; }
+  .admin__barre { position: sticky; height: auto; padding: 12px 16px; gap: 0; z-index: 20; }
+  .admin__logo { display: none; }
+  .admin__titre-mobile { display: grid; flex: 1; font-weight: 600; }
+  .admin__titre-mobile .surtitre { color: #A9B4C6; }
+  .admin__menu-bouton { display: inline-flex; color: var(--barre-texte); border-color: rgba(255, 255, 255, .3); background: transparent; }
+  .admin__menu { display: none; padding-top: 12px; }
+  .admin__menu.est-ouvert { display: flex; }
+  .admin__contenu { padding: 24px 16px 48px; }
+  .admin__entete h1 { font-size: 28px; }
+}
+/* COMMIT-FIN J1 */
+
+/* COMMIT-DEBUT J2 · Tableau de bord : indicateurs et barres horizontales */
+.tableau {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.tableau__indicateurs {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.indicateur p { margin: 0; }
+.indicateur__libelle { display: flex; align-items: center; gap: 8px; color: var(--texte-secondaire); font-size: 16px; }
+.indicateur__libelle .icone { color: var(--accent); }
+.indicateur__valeur { font-size: 40px; font-weight: 700; line-height: 1.2; margin-top: 8px !important; }
+.tableau__bloc h2 { font-size: 22px; margin: 0 0 20px; }
+
+/* Barres : la valeur est toujours écrite à côté (jamais la longueur seule). */
+.barres { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.barres__ligne { display: grid; grid-template-columns: minmax(110px, 30%) 1fr 3.5em; align-items: center; gap: 12px; }
+.barres__nom { font-size: 16px; }
+.barres__piste { height: 14px; border-radius: 999px; background: var(--surface-secondaire); overflow: hidden; }
+.barres__barre { display: block; height: 100%; border-radius: inherit; background: var(--couleur-calque, var(--accent)); }
+.barres__barre--sportif { background: var(--accent); }
+.barres__barre--etudiant { background: var(--calque-squelette); }
+.barres__barre--curieux { background: var(--calque-organes); }
+.barres__valeur { font-weight: 600; text-align: right; }
+
+@media (max-width: 1100px) {
+  .tableau { grid-template-columns: 1fr; }
+  .tableau__indicateurs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .indicateur__valeur { font-size: 28px; }
+}
+/* COMMIT-FIN J2 */
+
+/* COMMIT-DEBUT J3 · Barre d'outils, tableau des structures et formulaire de fiche */
+.outils { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; }
+.outils__recherche { position: relative; flex: 0 1 320px; }
+.outils__recherche .icone { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--texte-secondaire); }
+.outils__recherche input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px 0 46px;
+  border: 1.5px solid var(--bordure-champ);
+  border-radius: 999px;
+  background: var(--surface-elevee);
+  color: var(--texte);
+  font: inherit;
+}
+.outils__nouveau { margin-left: auto; }
+
+.table-conteneur { padding: 0; overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 17px; }
+.table th, .table td { padding: 12px 20px; text-align: left; border-bottom: 1px solid var(--bordure); vertical-align: middle; }
+.table thead th { background: var(--surface-secondaire); color: var(--texte-secondaire); font-weight: 600; font-size: 16px; }
+.table tbody th { font-weight: 600; }
+.table tr[aria-current="true"] { background: var(--surface-secondaire); }
+.table .pastille { color: var(--surface-elevee); vertical-align: middle; }
+.table__actions { display: flex; gap: 8px; white-space: nowrap; }
+.table__vide { padding: 20px; margin: 0; }
+
+.formulaire-admin { margin-top: 32px; padding: 32px; }
+.formulaire-admin .surtitre { color: var(--accent); margin: 0; }
+.formulaire-admin h2 { margin: 4px 0 24px; }
+.formulaire-admin h2:focus { outline: none; }
+.formulaire-admin select { min-height: 48px; }
+.formulaire-admin__notes { border: 0; padding: 0; margin: 8px 0 0; }
+.formulaire-admin__notes legend { font-size: 20px; margin-bottom: 12px; }
+.formulaire-admin__actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; margin-top: 16px; }
+.formulaire-admin__actions .bouton--danger { margin-right: auto; }
+
+@media (max-width: 860px) {
+  .outils__recherche { flex-basis: 100%; }
+  .outils__nouveau { margin-left: 0; }
+  .formulaire-admin { padding: 20px; }
+}
+/* COMMIT-FIN J3-MA3 */
+
+/* COMMIT-DEBUT J3-MA4 · Glossaire de l'administration */
+.glossaire-admin { margin-bottom: 24px; }
+.glossaire-admin h2 { display: flex; align-items: center; gap: 12px; font-size: 24px; margin: 0 0 16px; }
+.glossaire-admin h2 .pastille { color: var(--surface-elevee); }
+.glossaire-admin__liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.glossaire-admin__sous { padding-left: 32px; border-left: 3px solid var(--couleur-calque); margin-left: 12px; }
+.glossaire-admin__ligne { display: grid; grid-template-columns: minmax(200px, 2fr) minmax(160px, 1fr) 8em auto; align-items: end; gap: 16px; }
+.glossaire-admin__ligne .champ { margin-bottom: 8px; }
+.glossaire-admin__ligne input, .glossaire-admin__ligne select { width: 100%; min-height: 48px; }
+.glossaire-admin__compte { margin: 0 0 20px; }
+.glossaire-admin__ligne .bouton { margin-bottom: 8px; }
+@media (max-width: 860px) {
+  .glossaire-admin__ligne { grid-template-columns: 1fr; align-items: start; gap: 0; }
+  .glossaire-admin__compte { margin-bottom: 8px; }
+}
+/* COMMIT-FIN J3 */
+
+/* COMMIT-DEBUT J4 · Parcours & étapes */
+.parcours-admin { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+.parcours-admin__liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.parcours-admin__item { display: grid; gap: 6px; justify-items: start; padding: 16px; color: var(--texte); text-decoration: none; }
+.parcours-admin__item[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--surface-secondaire); }
+.parcours-admin__item .meta { font-size: 16px; }
+.parcours-admin__editeur { margin-top: 0; }
+.parcours-admin__editeur h3 { font-size: 20px; margin: 16px 0 4px; }
+.parcours-admin__etapes { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 10px; }
+.parcours-admin__etape {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 16px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface-secondaire);
+}
+.parcours-admin__numero {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-weight: 600;
+}
+.parcours-admin__nom { margin: 2px 0 6px; font-weight: 600; }
+.parcours-admin__etape textarea, .parcours-admin__ajout select {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--bordure-champ);
+  border-radius: var(--rayon-petit);
+  background: var(--surface-elevee);
+  color: var(--texte);
+  font: inherit;
+  font-size: 17px;
+}
+.parcours-admin__ajout { padding: 16px; border: 2px dashed var(--accent); border-radius: var(--rayon); }
+.parcours-admin__ajout label { display: block; font-weight: 600; color: var(--accent); margin-bottom: 8px; }
+.parcours-admin__ajout .ligne { flex-wrap: nowrap; }
+@media (max-width: 1100px) {
+  .parcours-admin { grid-template-columns: 1fr; }
+  .parcours-admin__etape { grid-template-columns: auto minmax(0, 1fr); }
+  .parcours-admin__etape .table__actions { grid-column: 2; }
+}
+/* COMMIT-FIN J4 */
+
+/* COMMIT-DEBUT J4 · Modération */
+.admin__pastille {
+  margin-left: auto;
+  min-width: 28px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #C0392B;
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+.moderation__filtres { margin-bottom: 20px; }
+.moderation__filtres a { text-decoration: none; }
+.moderation__filtres a[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
+.moderation__filtres a:not([aria-current="true"]) .icone { display: none; }
+.moderation { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 24px; align-items: start; }
+.moderation__liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.moderation__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 16px;
+  color: var(--texte);
+  text-decoration: none;
+}
+.moderation__item > span { display: grid; gap: 4px; justify-items: start; }
+.moderation__item .meta { font-size: 16px; }
+.moderation__item[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--surface-secondaire); }
+.moderation__vide { display: flex; gap: 10px; align-items: center; padding: 24px; }
+.moderation__detail { padding: 32px; }
+.moderation__detail .surtitre { margin: 0; }
+.moderation__titre { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.moderation__titre h2 { margin: 4px 0 8px; }
+.moderation__titre h2:focus { outline: none; }
+.moderation__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.moderation__comparaison { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+.moderation__texte { padding: 16px 18px; border-radius: var(--rayon); background: var(--surface-secondaire); }
+.moderation__texte--propose { background: var(--statut-valide-fond); }
+.moderation__texte h3 { font-size: 17px; margin: 0 0 8px; color: var(--texte-secondaire); }
+.moderation__texte p { margin: 0; }
+.moderation__etapes { margin: 16px 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.moderation__actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 24px; }
+.moderation__actions > :first-child { margin-right: auto; }
+@media (max-width: 1100px) {
+  .moderation { grid-template-columns: 1fr; }
+  .moderation__comparaison { grid-template-columns: 1fr; }
+  .moderation__detail { padding: 20px; }
+}
+/* COMMIT-FIN J4 */
+
+/* COMMIT-DEBUT J4 · Tableau de bord : période, export, parcours suivis, file d'attente */
+.tableau__outils { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.tableau__suite { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; margin-top: 24px; }
+.tableau__attente { display: grid; align-content: start; gap: 8px; }
+.tableau__attente .indicateur__valeur { margin: 0; }
+.tableau__attente .bouton { justify-self: start; }
+@media (max-width: 860px) { .tableau__suite { grid-template-columns: 1fr; } }
+/* COMMIT-FIN J4 */
+
+/* COMMIT-DEBUT J5 · Administration sur mobile (maquettes M7, M8) : tableau en cartes, titres resserrés */
+@media (max-width: 860px) {
+  .admin__entete h1 { font-size: 32px; }
+  .moderation__detail h2, .formulaire-admin h2 { font-size: 26px; }
+  .moderation__titre { flex-direction: column-reverse; gap: 4px; }
+
+  /* Le tableau des structures devient une liste de cartes : pas de défilement horizontal à 390 px. */
+  .table thead { display: none; }
+  .table, .table tbody, .table tr, .table th, .table td { display: block; }
+  .table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--bordure);
+  }
+  .table th, .table td { padding: 0; border: 0; }
+  .table tbody th { grid-column: 1; font-size: 18px; }
+  .table td:nth-of-type(1), .table td:nth-of-type(2) { grid-column: 1; font-size: 16px; color: var(--texte-secondaire); }
+  .table td:nth-of-type(3) { grid-column: 2; grid-row: 1; }
+  .table__actions { grid-column: 1 / -1; margin-top: 6px; }
+}
+/* COMMIT-FIN J5 */
