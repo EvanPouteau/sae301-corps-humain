@@ -215,3 +215,31 @@
   });
 })();
 // COMMIT-FIN J3-JU6
+// COMMIT-DEBUT J4-JU7 · Mon compte : préférences modifiables, suppression du compte après confirmation
+document.addEventListener('DOMContentLoaded', () => {
+  const formulaire = document.querySelector('[data-preferences-compte]');
+  if (!formulaire) return;
+  // Le thème n'est connu que du navigateur tant qu'on ne l'a pas choisi : on le relit ici.
+  formulaire.elements.theme.value = window.Prefs.lire().theme ?? '';
+  formulaire.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const champs = formulaire.elements;
+    // Prefs.ecrire applique le thème et envoie les préférences au compte (synchronisation J3-JU5).
+    window.Prefs.ecrire({
+      profil: champs.profil.value,
+      niveau: champs.niveau.value,
+      duree: champs.duree.value || null,
+      theme: champs.theme.value || null,
+    });
+    window.annoncer('Préférences enregistrées.');
+  });
+
+  document.querySelector('[data-supprimer-compte]').addEventListener('click', async () => {
+    if (!window.confirm('Supprimer définitivement votre compte ? Cette action ne peut pas être annulée.')) return;
+    const reponse = await window.appelApi('api/compte.php', { methode: 'DELETE' });
+    if (!reponse.ok) { window.annoncer(reponse.erreur); return; }
+    try { sessionStorage.removeItem('insideout-prefs-envoyees'); } catch { /* rien à effacer */ }
+    window.location.href = `${document.querySelector('meta[name="base-url"]').content}public/index.php`;
+  });
+});
+// COMMIT-FIN J4-JU7
