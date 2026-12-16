@@ -638,3 +638,22 @@ main { flex: 1; }
 .carnet__danger { padding: 24px; border-color: var(--statut-signale); }
 .carnet__danger h3 { margin: 0 0 8px; font-size: 20px; }
 /* COMMIT-FIN J4-JU7 */
+/* COMMIT-DEBUT J5-JU8 · Audit accessibilité : contraste élevé, cibles tactiles, impression */
+/* Mode « contraste élevé » de Windows : les couleurs du système remplacent les nôtres,
+   on garde des bordures visibles pour les puces, bascules et cartes. */
+@media (forced-colors: active) {
+  .puce, .carte, .bouton--icone, .bascule__piste { border: 1px solid CanvasText; }
+  .puce:has(input:checked) { outline: 2px solid Highlight; }
+}
+
+/* Cibles tactiles : sur écran tactile, les liens du pied de page gagnent de la hauteur. */
+@media (pointer: coarse) {
+  .pied a { display: inline-block; padding-block: 10px; }
+}
+
+/* Impression d'une fiche ou d'un parcours : sans navigation ni corps 3D. */
+@media print {
+  .entete, .nav-mobile, .pied, .lien-evitement, button { display: none !important; }
+  body { background: #fff; color: #000; }
+}
+/* COMMIT-FIN J5-JU8 */
