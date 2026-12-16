@@ -2,7 +2,7 @@
 // admin/index.php : tableau de bord de l'administration.
 // Propriétaire : Manon · A6 (statistiques) · écrans 10 et M7
 
-// COMMIT-DEBUT J1 · Page « Tableau de bord » (gabarit de l'administration)
+// COMMIT-DEBUT J1-MA1 · Page « Tableau de bord » (gabarit de l'administration)
 require dirname(__DIR__) . '/includes/init.php';
 require __DIR__ . '/gabarit.php';
 admin_debut('Tableau de bord', 'index');
@@ -13,9 +13,8 @@ admin_debut('Tableau de bord', 'index');
     <p class="meta">Suivi de l'usage du site et des contributions.</p>
   </div>
 </header>
-<?php /* COMMIT-FIN J1 */ ?>
-
-<?php /* COMMIT-DEBUT J2 · Tableau de bord minimal : indicateurs, profils, structures les plus vues */ ?>
+<?php /* COMMIT-FIN J1-MA1 */ ?>
+<?php /* COMMIT-DEBUT J2-MA2 · Tableau de bord minimal : indicateurs, profils, structures les plus vues */ ?>
 <?php
 // Les 30 derniers jours par défaut ; les données viennent de la table consultation (règle 14).
 $jours = 30;
@@ -26,9 +25,9 @@ $indicateurs = [
     ['Calques activés', Consultation::compter($jours, 'calque'), 'coeur'],
 ];
 $profils = Consultation::parProfil($jours);
-$maxProfil = max(1, ...array_values($profils));
+$maxProfil = max([1, ...array_values($profils)]); // tableau : max(1) seul planterait sans consultation
 $structures = Consultation::structuresLesPlusVues($jours);
-$maxStructure = max(1, ...array_column($structures, 'n'));
+$maxStructure = max([1, ...array_column($structures, 'n')]);
 ?>
 <section class="tableau" data-tableau aria-label="Statistiques des <?= $jours ?> derniers jours">
   <ul class="tableau__indicateurs" data-indicateurs>
@@ -69,12 +68,11 @@ $maxStructure = max(1, ...array_column($structures, 'n'));
     </ul>
   </section>
 </section>
-<?php /* COMMIT-FIN J2 */ ?>
-
-<?php /* COMMIT-DEBUT J4 · Tableau de bord : période (7 jours, 30 jours, année), export CSV, parcours suivis, file d'attente */ ?>
+<?php /* COMMIT-FIN J2-MA2 */ ?>
+<?php /* COMMIT-DEBUT J4-MA7 · Tableau de bord : période (7 jours, 30 jours, année), export CSV, parcours suivis, file d'attente */ ?>
 <?php
 $parcoursSuivis = Consultation::parcoursLesPlusSuivis($jours);
-$maxParcours = max(1, ...array_column($parcoursSuivis, 'n'));
+$maxParcours = max([1, ...array_column($parcoursSuivis, 'n')]);
 $attente = count(Signalement::lireTous('en_attente'))
     + count(array_filter(Parcours::lireParStatut(['en_attente']), fn ($p) => $p->getAuteurId() !== null));
 ?>
@@ -107,5 +105,5 @@ $attente = count(Signalement::lireTous('en_attente'))
     <a class="bouton" href="<?= e(url('admin/moderation.php')) ?>">Ouvrir la modération</a>
   </section>
 </div>
-<?php /* COMMIT-FIN J4 */ ?>
+<?php /* COMMIT-FIN J4-MA7 */ ?>
 <?php admin_fin(); ?>

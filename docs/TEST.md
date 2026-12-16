@@ -119,3 +119,47 @@ Les captures « 1440 » sont des vues de la fenêtre 1440 × 900 réduites à 80
 - **Blocage des essais de connexion** : il est stocké dans des fichiers temporaires du serveur ; sur InfinityFree, vérifier que le dossier temporaire est bien accessible en écriture.
 - **Statistiques** : « Parcours terminés » et « Taux de complétion » ne sont pas calculables avec le schéma actuel (voir `LISEZ-MOI-GENERATION.md`).
 <!-- COMMIT-FIN J5-EV7 -->
+
+<!-- COMMIT-DEBUT J5-EV8 · Corrections finales de l'audit : rapport d'audit -->
+## Audit accessibilité et éco-conception (15 décembre)
+
+Méthode : les 14 pages (visiteur, connecté, admin) passées dans un script de contrôle lancé dans le navigateur, puis vérifiées à la main au clavier et à 320, 390, 640, 768 et 1024 px de large.
+
+**Accessibilité : ce qui est conforme**
+
+| Point vérifié | Résultat |
+|---|---|
+| Langue, titre de page, un seul `main` et un seul `h1`, titres sans saut de niveau | OK sur les 14 pages |
+| Images avec `alt` et dimensions, icônes SVG cachées aux lecteurs d'écran | OK |
+| Boutons, liens et champs nommés (label ou `aria-label`), `autocomplete` sur e-mail et mot de passe | OK |
+| Identifiants uniques, références `aria-*` et `for` valides, aucun `tabindex` positif | OK |
+| Cibles cliquables d'au moins 24 px (critère WCAG 2.2) | OK |
+| Lien d'évitement « Aller au contenu », focus visible partout (les `outline: none` ont tous un remplaçant) | OK |
+| Glossaire au clavier (flèches, Entrée ouvre la fiche, Échap la ferme et rend le focus) ; ouverture annoncée par `aria-live` | OK |
+| Canevas 3D décrit (`role="img"` et mode d'emploi au clavier) ; le glossaire sert d'équivalent texte | OK |
+| Animations coupées avec `prefers-reduced-motion` | OK |
+| Contrastes : voir `docs/contrastes.md` (43 paires, clair et sombre) | OK |
+| Pas de défilement horizontal à 320 px (équivalent d'un zoom à 400 %) | **Corrigé** : « Créer mon parcours » débordait de 40 px (liste des structures trop large) |
+
+**Éco-conception : mesures**
+
+| Page | Requêtes | Poids transféré (sans gzip) |
+|---|---|---|
+| Accueil, parcours, connexion, mentions, carnet | 8 à 12 | 105 à 135 Ko |
+| Créer mon parcours | 11 | 166 Ko |
+| Visite (corps 3D, calque Muscles) | 28 | 4,4 Mo, dont 2,7 Mo pour le modèle des muscles |
+
+Déjà en place : modèles 3D compressés (Draco), seuls les calques affichés sont chargés, rendu 3D à la demande (rien n'est redessiné si rien ne bouge, `powerPreference: low-power`, densité de pixels limitée à 2), images WebP, police du système tant qu'Inter manque, aucun service externe, cache navigateur des modèles et images, cache de 5 min et `ETag` sur l'API du glossaire.
+
+Corrigé pendant l'audit :
+- **Compression gzip** (`.htaccess`, `mod_deflate`) : elle manquait. Gain mesuré : Three.js de 675 à 170 Ko, CSS de base de 25 à 7 Ko, modèle des muscles de 2,7 à 2,4 Mo. À vérifier une fois en ligne (InfinityFree active `mod_deflate` en général).
+- **Logos** : les quatre variantes (clair, sombre, ordinateur, mobile) étaient toutes téléchargées. Avec `loading="lazy"`, les variantes cachées ne le sont plus.
+
+**Bug trouvé pendant l'audit**
+- Le tableau de bord admin plantait (erreur 500) quand aucune structure n'avait été consultée sur la période : `max(1, ...[])` reçoit un seul nombre. Corrigé (`max([1, ...])`) et vérifié avec la table `consultation` vide, sur 7, 30 et 365 jours et pour l'export CSV.
+
+**Pistes non faites (à décider)**
+- Charger le modèle 3D seulement quand le visiteur arrive sur le corps, ou proposer d'abord le calque le plus léger (squelette : 0,9 Mo).
+- Une `meta description` propre à chaque page (elle est la même partout).
+- Une politique de sécurité du contenu (`Content-Security-Policy`), déjà proposée dans `LISEZ-MOI-GENERATION.md`.
+<!-- COMMIT-FIN J5-EV8 -->

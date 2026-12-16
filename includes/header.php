@@ -70,10 +70,11 @@ $courant = fn (string $cle) => $cle === $page ? ' aria-current="page"' : '';
 
   <header class="entete">
     <a class="entete__logo" href="<?= e(url('public/index.php')) ?>" aria-label="insideOut, accueil">
-      <img class="logo-classique logo--clair" src="<?= e(url('assets/svg/logo_classique_clair.webp')) ?>" alt="" width="186" height="36">
-      <img class="logo-classique logo--sombre" src="<?= e(url('assets/svg/logo_classique_sombre.webp')) ?>" alt="" width="193" height="36">
-      <img class="logo-mobile logo--clair" src="<?= e(url('assets/svg/logo_mobile_clair.webp')) ?>" alt="" width="19" height="32">
-      <img class="logo-mobile logo--sombre" src="<?= e(url('assets/svg/logo_mobile_sombre.webp')) ?>" alt="" width="20" height="32">
+      <!-- Quatre logos, un seul affiché (thème et largeur) : loading="lazy" évite de télécharger les trois cachés. -->
+      <img class="logo-classique logo--clair" src="<?= e(url('assets/svg/logo_classique_clair.webp')) ?>" alt="" width="186" height="36" loading="lazy">
+      <img class="logo-classique logo--sombre" src="<?= e(url('assets/svg/logo_classique_sombre.webp')) ?>" alt="" width="193" height="36" loading="lazy">
+      <img class="logo-mobile logo--clair" src="<?= e(url('assets/svg/logo_mobile_clair.webp')) ?>" alt="" width="19" height="32" loading="lazy">
+      <img class="logo-mobile logo--sombre" src="<?= e(url('assets/svg/logo_mobile_sombre.webp')) ?>" alt="" width="20" height="32" loading="lazy">
     </a>
 
     <nav class="nav-principale" aria-label="Navigation principale">

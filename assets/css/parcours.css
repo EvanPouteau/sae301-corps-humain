@@ -96,6 +96,7 @@
   .questionnaire__pied .bouton { width: 100%; }
 }
 /* COMMIT-FIN J1-DO1 */
+
 /* COMMIT-DEBUT J3-DO3 · Liste des parcours, parcours guidé, écran de fin, parcours populaires */
 /* ---------- Cartes de parcours (liste et accueil) ---------- */
 .liste-parcours { padding-block: 40px 72px; }
@@ -243,6 +244,7 @@
 .fin__autres .carte p { margin: 0; }
 .fin__autres h3 { margin: 8px 0; }
 /* COMMIT-FIN J3-DO3 */
+
 /* COMMIT-DEBUT J4-DO5 · Créer mon parcours (écran 09) */
 .creation { padding-block: 40px 72px; }
 .creation__entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 24px; }
@@ -305,6 +307,8 @@
   font: inherit;
 }
 .creation__ajout .ligne { flex-wrap: nowrap; }
+/* Les noms longs des options ne doivent pas élargir la liste au-delà de l'écran (320 px). */
+.creation__ajout select { min-width: 0; max-width: 100%; }
 .creation__parametres { display: grid; gap: 12px; }
 .creation__parametres .champ { margin-bottom: 8px; }
 .creation__parametres [data-resume-duree] { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; }
@@ -324,6 +328,7 @@
 .creation__choix .meta { font-size: 16px; }
 .creation__parametres .bouton--large { width: 100%; }
 /* COMMIT-FIN J4-DO5 */
+
 /* COMMIT-DEBUT J4-DO6 · Parcours sur mobile (390 px) : guidage, écran de fin, création */
 @media (max-width: 860px) {
   /* Guidage (maquette M4) : barre compacte, le corps, puis l'étape ; la liste des étapes passe en bas. */
@@ -351,7 +356,8 @@
 
   /* Créer mon parcours (maquette M5) : une colonne dans l'ordre du formulaire (favoris, étapes, paramètres). */
   .creation { padding-block: 24px 40px; }
-  .creation__grille { display: flex; flex-direction: column; }
+  .creation__grille { display: flex; flex-direction: column; align-items: stretch; }
+  .creation__grille > * { min-width: 0; }
   .creation__etape { grid-template-columns: auto minmax(0, 1fr); padding: 12px; }
   .creation__poignee { display: none; }
   .creation__boutons { grid-column: 2; }
