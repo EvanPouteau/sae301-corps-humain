@@ -39,3 +39,69 @@ for (const bouton of document.querySelectorAll('[data-deconnexion]')) {
   });
 }
 // COMMIT-FIN J2
+
+// COMMIT-DEBUT J3 · Structures : filtres du tableau, enregistrement et suppression d'une fiche
+const BASE_ADMIN = document.querySelector('meta[name="base-url"]').content;
+
+/** Filtre les lignes d'un tableau par texte (sans accents) et par calque ; annonce le nombre de lignes. */
+function brancherFiltres(table) {
+  const texte = document.querySelector('[data-filtre-texte]');
+  const puces = document.querySelectorAll('[data-filtre-calque]');
+  const vide = document.querySelector('[data-aucun-resultat]');
+  const sansAccent = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe');
+  let calque = '';
+  const appliquer = () => {
+    const cherche = sansAccent(texte?.value.trim() ?? '');
+    let visibles = 0;
+    for (const ligne of table.tBodies[0].rows) {
+      const ok = (!calque || ligne.dataset.calque === calque) && sansAccent(ligne.dataset.texte).includes(cherche);
+      ligne.hidden = !ok;
+      visibles += ok ? 1 : 0;
+    }
+    if (vide) vide.hidden = visibles > 0;
+    window.annoncer(`${visibles} ligne${visibles > 1 ? 's' : ''} affichée${visibles > 1 ? 's' : ''}`);
+  };
+  texte?.addEventListener('input', appliquer);
+  for (const puce of puces) {
+    puce.addEventListener('click', () => {
+      calque = puce.dataset.filtreCalque;
+      for (const autre of puces) autre.setAttribute('aria-pressed', String(autre === puce));
+      appliquer();
+    });
+  }
+}
+
+const tableStructures = document.getElementById('table-structures');
+if (tableStructures) brancherFiltres(tableStructures);
+
+// Formulaire de fiche : POST (création) ou PUT ?id= (modification), erreurs champ par champ.
+const formulaireStructure = document.querySelector('[data-formulaire-structure]');
+formulaireStructure?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = formulaireStructure.dataset.formulaireStructure;
+  const champs = formulaireStructure.elements;
+  const donnees = {
+    nom: champs.nom.value, id_svg: champs.id_svg.value, id_source: champs.id_source.value,
+    categorie_id: Number(champs.categorie_id.value), description_courte: champs.description_courte.value,
+    description_detaillee: champs.description_detaillee.value, role: champs.role.value, position: champs.position.value,
+    notes: Object.fromEntries([...formulaireStructure.querySelectorAll('[data-note]')].map((t) => [t.dataset.note, t.value])),
+  };
+  const reponse = await window.appelApi(`api/admin/structure.php${id ? `?id=${id}` : ''}`, { methode: id ? 'PUT' : 'POST', donnees });
+  window.afficherErreurs(formulaireStructure, reponse);
+  if (reponse.ok) window.location.href = `${BASE_ADMIN}admin/structures.php?id=${reponse.data.id}&enregistre=1#formulaire-structure`;
+});
+if (new URLSearchParams(window.location.search).has('enregistre')) {
+  window.annoncer('Fiche enregistrée.');
+  document.getElementById('titre-formulaire-structure')?.focus();
+}
+
+// Suppression : confirmation, puis 409 expliqué si la structure sert dans un parcours visible (règle 12).
+document.addEventListener('click', async (e) => {
+  const bouton = e.target.closest('[data-supprimer-structure]');
+  if (!bouton) return;
+  if (!window.confirm(`Supprimer « ${bouton.dataset.nom} » ? Ses notes, favoris et étapes seront aussi supprimés.`)) return;
+  const reponse = await window.appelApi(`api/admin/structure.php?id=${bouton.dataset.supprimerStructure}`, { methode: 'DELETE' });
+  if (reponse.ok) window.location.href = `${BASE_ADMIN}admin/structures.php`;
+  else window.alert(reponse.erreur);
+});
+// COMMIT-FIN J3
