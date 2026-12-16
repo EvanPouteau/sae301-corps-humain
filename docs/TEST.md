@@ -28,3 +28,94 @@ Comptes : `admin@exemple.fr` (admin), `ines.martin@exemple.fr` et `hugo@exemple.
 
 Pour refaire un test de règle : importer la base, se connecter dans le navigateur, puis appeler l'API depuis la console avec `appelApi('api/…', { methode: 'POST', donnees: {…} })` (le jeton CSRF est ajouté tout seul), ou avec `curl` en passant l'en-tête `X-CSRF-Token`.
 <!-- COMMIT-FIN J4-EV6 -->
+
+<!-- COMMIT-DEBUT J5-EV7 · Recette finale : états par commit, sécurité, parcours navigateur, captures -->
+## États intermédiaires (un par commit)
+
+Commande, depuis la racine du dépôt :
+
+```
+php outils/jusqua.php J2-SE4 C:\temp\etat-J2-SE4
+```
+
+Le dossier produit contient le projet tel qu'il était juste après ce commit (blocs des commits suivants retirés, fichiers pas encore créés absents). On y copie un `config.php` de test, puis on le sert avec `php -S`.
+
+Vérifié pour **les 40 commits** du plan :
+
+- `php -l` sur tous les fichiers PHP de chaque état : **0 erreur** ;
+- `node --check` sur tous les fichiers JS de chaque état : **0 erreur** ;
+- toutes les pages publiques, d'administration et toutes les API appelées en anonyme, en visiteur connecté et en admin : **aucune réponse 500, aucun avertissement PHP** dans les pages ;
+- ouverture dans le navigateur de J1-MA1, J2-MA2 et J3-MA4 : pas d'erreur dans la console ; à J2-MA2 le glossaire liste les 58 structures, à J3-MA4 le lien `visite.php?structure=13` ouvre le Fémur.
+
+## Sécurité
+
+| Test | Résultat |
+|---|---|
+| `POST` sans jeton CSRF, puis avec un faux jeton (favori, parcours, signalement, admin) | 403 |
+| API d'administration appelée par un visiteur connecté | 403 |
+| Page d'administration ouverte par un visiteur ; par un anonyme | 403 ; redirection vers la connexion |
+| Injection SQL : `api/structure.php?id=13 OR 1=1`, `api/calque.php?calque=muscles' OR '1'='1` | 400 (paramètres validés, requêtes préparées partout) |
+| Injection SQL dans le formulaire de connexion (`' OR 1=1 -- `) | 401, aucune session ouverte |
+| XSS : correction de signalement contenant `<script>`, lue dans la modération | Affichée échappée (`&lt;script&gt;`) ; aucune exécution |
+| Source de signalement en `javascript:` | Affichée en texte, jamais transformée en lien |
+| Hugo supprime le parcours d'Ines | 404, parcours intact |
+| Cookie de session | `HttpOnly`, `SameSite=Lax` ; identifiant renouvelé à la connexion |
+| Trop d'essais de connexion | Blocage temporaire avec le nombre d'essais restants |
+| Apache : `config.php`, `config.exemple.php`, `.htaccess`, `.gitignore`, `README.md`, `src/`, `includes/`, `sql/`, `docs/`, `outils/` | 403 |
+| `admin/gabarit.php` ouvert directement (fichier inclus, pas une page) | 404 (il affichait une erreur fatale avant la correction trouvée par le parcours des états) |
+| Choix du corps d'un compte (colonne `utilisateur.corps`) | Inscription avec `corps: femme` → ligne `feminin` en base ; connexion depuis un autre navigateur → `corps: femme` renvoyé ; `PUT corps: homme` → `masculin` ; valeur invalide (`masculin`) ignorée ; compte sans corps choisi → pas de clé `corps` dans la réponse (le corps du navigateur reste) |
+| En-têtes | `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: same-origin` ; CSS et JS en `Cache-Control: no-cache` (réponse 304 s'ils n'ont pas changé), images et modèles 3D en cache long |
+
+## Parcours complet dans le navigateur
+
+Fait sur l'état final, servi par Apache, à **1440 px** et à **390 px**, en thème **clair** et **sombre** :
+
+1. Accueil et questionnaire (profil sportif, 15 min, Muscles) → « Lancer ma visite ».
+2. Visite : bascules de calques, glossaire (recherche, cases à cocher, clavier), fiche du Biceps brachial, niveau « Détaillé », bascule Homme/Femme (calques et sélection gardés).
+3. Parcours guidé « Échauffement du haut du corps » : étape suivante au bouton et aux flèches du clavier, barre de progression, écran de fin.
+4. Connexion d'Ines → ajout et retrait de favoris → Mon carnet.
+5. Création d'un parcours (3 étapes, ordre changé aux flèches, brouillon enregistré dans le navigateur) → « Enregistrer et proposer » → visible « À examiner » dans Mon carnet.
+6. Signalement d'une erreur sur le Deltoïde → « Signalé » sur la fiche et dans Mon carnet.
+7. Connexion admin → modération : validation du signalement (la fiche est corrigée, la pastille du menu baisse de 1), refus d'un parcours.
+8. Tableau de bord : changement de période (7 jours, 30 jours, Année) sans rechargement, export CSV (séparateur `;` et BOM, pour une ouverture directe dans Excel).
+
+Défauts trouvés pendant ce parcours, et corrigés : cadre d'erreur vide visible (règle `[hidden]` globale), bordures par défaut des `fieldset`, boutons du guidage qui débordaient à 390 px, logo large affiché en sombre à 390 px, animation du panneau de fiche qui laissait voir le glossaire, flèches du clavier sans effet quand le focus était sur la page.
+
+## Captures (`docs/captures/`, WebP)
+
+| Fichier | Écran |
+|---|---|
+| `01-accueil-1440-clair.webp` | Accueil et questionnaire |
+| `02-visite-parcours-propose-1440-clair.webp` | Visite avec le parcours proposé selon le questionnaire |
+| `03-visite-fiche-1440-clair.webp` | Fiche du Biceps brachial |
+| `04-connexion-1440-clair.webp` | Connexion |
+| `05-signalement-1440-clair.webp` | Fenêtre « Signaler une erreur » |
+| `06-creer-parcours-1440-clair.webp` | Créer mon parcours |
+| `07-carnet-favoris-1440-clair.webp` | Mon carnet : favoris |
+| `08-carnet-mes-parcours-1440-clair.webp` | Mon carnet : parcours et signalements avec leur statut |
+| `09-parcours-guide-1440-sombre.webp` | Parcours guidé, étape 3 sur 6 |
+| `10-parcours-fin-1440-sombre.webp` | Écran de fin de parcours |
+| `11-admin-moderation-1440-sombre.webp` | Modération : signalement à décider |
+| `12-admin-tableau-de-bord-1440-clair.webp` | Tableau de bord |
+| `13-accueil-390-clair.webp` | Accueil sur mobile |
+| `14-parcours-guide-390-clair.webp` | Parcours guidé sur mobile |
+| `15-visite-fiche-390-sombre.webp` | Fiche en panneau du bas sur mobile |
+| `16-admin-moderation-390-sombre.webp` | Modération sur mobile |
+
+Les captures « 1440 » sont des vues de la fenêtre 1440 × 900 réduites à 800 px de large pour rester légères (16 fichiers, environ 530 Ko en tout).
+
+## Ce qui n'a pas été testé
+
+- **Lecteur d'écran réel** (NVDA, VoiceOver) : seuls l'arbre d'accessibilité, l'ordre du focus et les annonces `aria-live` ont été vérifiés.
+- **Safari et Firefox** : tests faits avec un navigateur Chromium seulement.
+- **Téléphone réel** : le mobile a été testé par émulation (390 × 844), pas sur un appareil ; le rendu 3D sur un petit GPU n'est pas mesuré.
+- **InfinityFree** : la mise en ligne n'a pas été faite ; la checklist du README est à suivre le jour J.
+- **Envoi d'e-mails** : le site n'en envoie aucun (pas de « mot de passe oublié »).
+
+## Ce qui reste fragile
+
+- **Repli sans WebGL** : vérifié en neutralisant WebGL dans la page (message « Votre navigateur ne peut pas afficher le corps en 3D… », glossaire complet, la fiche du Fémur s'ouvre depuis le glossaire) ; le corps 3D lui-même dépend du GPU du visiteur.
+- **Taille des modèles 3D** : 24 Mo pour l'ensemble, chargés calque par calque ; la première ouverture d'un calque est lente sur une connexion faible.
+- **Blocage des essais de connexion** : il est stocké dans des fichiers temporaires du serveur ; sur InfinityFree, vérifier que le dossier temporaire est bien accessible en écriture.
+- **Statistiques** : « Parcours terminés » et « Taux de complétion » ne sont pas calculables avec le schéma actuel (voir `LISEZ-MOI-GENERATION.md`).
+<!-- COMMIT-FIN J5-EV7 -->
