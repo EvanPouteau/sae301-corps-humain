@@ -308,3 +308,27 @@
 .tableau__attente .bouton { justify-self: start; }
 @media (max-width: 860px) { .tableau__suite { grid-template-columns: 1fr; } }
 /* COMMIT-FIN J4 */
+
+/* COMMIT-DEBUT J5 · Administration sur mobile (maquettes M7, M8) : tableau en cartes, titres resserrés */
+@media (max-width: 860px) {
+  .admin__entete h1 { font-size: 32px; }
+  .moderation__detail h2, .formulaire-admin h2 { font-size: 26px; }
+  .moderation__titre { flex-direction: column-reverse; gap: 4px; }
+
+  /* Le tableau des structures devient une liste de cartes : pas de défilement horizontal à 390 px. */
+  .table thead { display: none; }
+  .table, .table tbody, .table tr, .table th, .table td { display: block; }
+  .table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--bordure);
+  }
+  .table th, .table td { padding: 0; border: 0; }
+  .table tbody th { grid-column: 1; font-size: 18px; }
+  .table td:nth-of-type(1), .table td:nth-of-type(2) { grid-column: 1; font-size: 16px; color: var(--texte-secondaire); }
+  .table td:nth-of-type(3) { grid-column: 2; grid-row: 1; }
+  .table__actions { grid-column: 1 / -1; margin-top: 6px; }
+}
+/* COMMIT-FIN J5 */
