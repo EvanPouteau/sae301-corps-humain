@@ -388,3 +388,17 @@ document.addEventListener('fiche', (e) => {
 
 auDemarrage.push(chargerParcoursPropose);
 // COMMIT-FIN J3-SE7
+// COMMIT-DEBUT J5-SE9 · Mobile : la fiche en panneau du bas prend le focus ; le canevas 3D est décrit
+const ecranEtroit = window.matchMedia('(max-width: 860px)');
+document.addEventListener('fiche', (e) => {
+  // Sur mobile, la fiche recouvre le bas de l'écran : on y place le focus pour que le lecteur d'écran la lise.
+  if (e.detail && ecranEtroit.matches) panneauFiche?.querySelector('#fiche-titre')?.focus({ preventScroll: true });
+});
+auDemarrage.push(() => {
+  // Le canevas WebGL n'a pas de texte : on lui donne un nom et on renvoie vers le glossaire, son équivalent clavier.
+  const canevas = zone.querySelector('#corps canvas');
+  if (!canevas) return;
+  canevas.setAttribute('role', 'img');
+  canevas.setAttribute('aria-label', 'Corps de référence en 3D. Utilisez le glossaire pour choisir une structure au clavier.');
+});
+// COMMIT-FIN J5-SE9
