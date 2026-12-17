@@ -1,59 +1,31 @@
-# .htaccess : règles Apache du site (XAMPP et InfinityFree)
-# Propriétaire : Evan · sécurité (rendu §5.7) et éco-conception (cache des fichiers statiques)
-
-# COMMIT-DEBUT J1-EV1 · Interdire l'accès web aux dossiers internes
-# Pas de liste des fichiers d'un dossier sans index.
 Options -Indexes
-
-# Les classes, les gabarits, le SQL, la documentation et les outils ne sont pas des pages :
-# on renvoie 403 si quelqu'un les demande directement.
 <IfModule mod_rewrite.c>
-  RewriteEngine On
-  RewriteRule ^(src|includes|sql|docs|outils|tests)(/|$) - [F,L]
+RewriteEngine On
+RewriteRule ^(src|includes|sql|docs|outils|tests)(/|$) - [F,L]
 </IfModule>
-
-# Fichiers sensibles à la racine : identifiants, modèles, notes de travail.
 <FilesMatch "^(config\.php|config\.exemple\.php|\.gitignore|\.htaccess|.*\.md|.*\.sql)$">
-  Require all denied
+Require all denied
 </FilesMatch>
-# COMMIT-FIN J1-EV1
-
-# COMMIT-DEBUT J3-EV5 · Mise en ligne : cache des fichiers statiques et en-têtes de sécurité
-# Les fichiers qui ne changent presque jamais (modèles 3D, bibliothèque, images) sont gardés
-# une semaine par le navigateur : moins de requêtes, moins de données (éco-conception).
 <IfModule mod_expires.c>
-  ExpiresActive On
-  ExpiresByType model/gltf-binary "access plus 7 days"
-  ExpiresByType application/wasm "access plus 7 days"
-  ExpiresByType image/webp "access plus 7 days"
-  ExpiresByType image/svg+xml "access plus 7 days"
-  ExpiresByType image/png "access plus 7 days"
-  ExpiresByType font/woff2 "access plus 30 days"
+ExpiresActive On
+ExpiresByType model/gltf-binary "access plus 7 days"
+ExpiresByType application/wasm "access plus 7 days"
+ExpiresByType image/webp "access plus 7 days"
+ExpiresByType image/svg+xml "access plus 7 days"
+ExpiresByType image/png "access plus 7 days"
+ExpiresByType font/woff2 "access plus 30 days"
 </IfModule>
-
-# Type des fichiers 3D et du décodeur, que certains serveurs ne connaissent pas.
 AddType model/gltf-binary .glb
 AddType application/wasm .wasm
 AddType font/woff2 .woff2
-
 <IfModule mod_headers.c>
-  # CSS et JS changent à chaque mise en ligne et leurs adresses ne sont pas versionnées (les modules JS
-  # s'importent entre eux) : le navigateur les redemande à chaque fois, et reçoit un 304 vide s'ils n'ont pas changé.
-  <FilesMatch "\.(css|js)$">
-    Header set Cache-Control "no-cache"
-  </FilesMatch>
-  # Le navigateur ne devine pas le type d'un fichier, et le site ne s'affiche pas dans un cadre d'un autre site.
-  Header always set X-Content-Type-Options "nosniff"
-  Header always set X-Frame-Options "SAMEORIGIN"
-  Header always set Referrer-Policy "same-origin"
+<FilesMatch "\.(css|js)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Referrer-Policy "same-origin"
 </IfModule>
-# COMMIT-FIN J3-EV5
-
-# COMMIT-DEBUT J5-EV8 · Corrections finales de l'audit : compression gzip
-# Compression gzip des fichiers texte avant l'envoi : environ 4 fois moins de données pour les pages,
-# le CSS, le JS (Three.js passe de 675 à 170 Ko) et les réponses JSON de l'API. Les modèles 3D sont
-# déjà compressés (Draco) : on ne gagne qu'environ 10 %, mais c'est gratuit pour le serveur.
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css text/plain text/csv text/javascript application/javascript application/json image/svg+xml application/wasm model/gltf-binary
+AddOutputFilterByType DEFLATE text/html text/css text/plain text/csv text/javascript application/javascript application/json image/svg+xml application/wasm model/gltf-binary
 </IfModule>
-# COMMIT-FIN J5-EV8
