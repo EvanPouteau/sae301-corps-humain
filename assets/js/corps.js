@@ -336,7 +336,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 // Liens directs depuis le carnet ou le tableau de bord : ?structure=12 ou ?calque=muscles.
-auDemarrage.push(async (corps) => {
+auDemarrage.push(async (corps, structures) => {
   const params = new URLSearchParams(window.location.search);
   const calque = params.get('calque');
   if (calque) {
@@ -346,8 +346,8 @@ auDemarrage.push(async (corps) => {
   const idStructure = Number(params.get('structure'));
   if (idStructure) {
     await afficherFiche(idStructure);
-    const s = corps?.catalogue.find((x) => x.idBase === idStructure);
-    if (s) corps.selectionner(s.id);
+    const s = structures?.find((x) => x.idBase === idStructure);
+    if (s) corps?.selectionner(s.id);
   }
 });
 
@@ -356,14 +356,14 @@ auDemarrage.push(async (corps) => {
 let contenuParDefaut = contenuAide;
 async function chargerParcoursPropose() {
   const prefs = window.Prefs.lire();
-  if (!prefs.choisi) return;
-  const reponse = await window.appelApi(`api/parcours.php?profil=${prefs.profil}&niveau=${prefs.niveau}`);
-  if (!reponse.ok || !reponse.data.propose) return;
-  const { propose, autres } = reponse.data;
+  // L'API renvoie les parcours visibles, ceux du profil et de la durée du visiteur en premier.
+  const reponse = await window.appelApi(`api/parcours.php?profil=${prefs.profil}${prefs.duree ? `&duree=${prefs.duree}` : ''}`);
+  if (!reponse.ok || !reponse.data.length) return;
+  const [propose, ...autres] = reponse.data;
   const vue = document.getElementById('modele-parcours-propose').content.cloneNode(true);
   vue.querySelector('[data-titre]').textContent = propose.titre;
-  vue.querySelector('[data-minutes]').textContent = `${propose.duree_minutes} min`;
-  vue.querySelector('[data-etapes]').textContent = `${propose.etapes.length} étapes`;
+  vue.querySelector('[data-minutes]').textContent = `${propose.minutes} min`;
+  vue.querySelector('[data-etapes]').textContent = `${propose.nombre_etapes} étapes`;
   const liste = vue.querySelector('[data-liste]');
   for (const etape of propose.etapes) {
     const li = document.createElement('li');
