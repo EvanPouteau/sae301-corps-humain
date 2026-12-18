@@ -111,7 +111,6 @@ function date_courte(string $date): string
   </section>
 </div>
 <?php /* COMMIT-FIN J3-JU6 */ ?>
-<?php require RACINE . '/includes/footer.php'; ?>
 <?php /* COMMIT-DEBUT J4-JU7 · Mon compte : préférences de visite et suppression du compte (RGPD) */ ?>
 <section class="conteneur carnet__compte" aria-labelledby="titre-compte">
   <h2 id="titre-compte">Mon compte</h2>
@@ -149,3 +148,4 @@ function date_courte(string $date): string
   </div>
 </section>
 <?php /* COMMIT-FIN J4-JU7 */ ?>
+<?php require RACINE . '/includes/footer.php'; ?>
