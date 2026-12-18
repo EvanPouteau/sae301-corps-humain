@@ -7,7 +7,7 @@
 (function () {
   const CLE = 'insideout-prefs';
   // Règle 1 : sans réponse au questionnaire, curieux, découverte et thème du système.
-  const DEFAUTS = { profil: 'curieux', niveau: 'decouverte', duree: null, theme: null, corps: 'homme', calques: ['muscles'] };
+  const DEFAUTS = { profil: 'curieux', niveau: 'decouverte', duree: null, theme: null, corps: 'homme', calques: ['squelette'] };
 
   function lire() {
     try {

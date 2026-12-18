@@ -48,7 +48,7 @@ if (formulaire) {
     e.preventDefault();
     const reponses = lireReponses();
     // Au moins un calque : sans choix, on montre les muscles (comme le corps de la maquette).
-    if (!reponses.calques.length) reponses.calques = ['muscles'];
+    if (!reponses.calques.length) reponses.calques = ['squelette'];
     window.Prefs.ecrire(reponses);
     window.location.href = formulaire.action;
   });

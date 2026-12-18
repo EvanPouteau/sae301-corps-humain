@@ -9,7 +9,7 @@
   /* Inter installée sur l'appareil, sinon police du système. Quand Inter-latin.woff2 sera déposée
      dans assets/fonts/, ajouter : , url("../fonts/Inter-latin.woff2") format("woff2") */
   src: local("Inter"), local("Inter Variable"), url("../fonts/Inter-latin.woff2") format("woff2");
-  font-weight: 100 900;
+  font-weight: 400 700; /* le fichier allégé contient seulement les graisses utilisées par le site */
   font-display: swap; /* le texte s'affiche tout de suite avec la police de secours */
 }
 
@@ -413,7 +413,8 @@ dialog.modale::backdrop { background: rgb(15 20 28 / 0.75); }
   background: var(--surface-elevee);
   border-bottom: 1px solid var(--bordure);
 }
-.entete__logo { display: flex; align-items: center; margin-right: auto; }
+/* Zone cliquable d'au moins 44 px, même quand le logo mobile est étroit (WCAG 2.5.8). */
+.entete__logo { display: flex; align-items: center; min-width: 44px; min-height: 44px; margin-right: auto; }
 .entete__logo img { display: block; height: 36px; width: auto; }
 .logo--sombre, .logo-mobile { display: none !important; }
 :root[data-theme="sombre"] .logo-classique.logo--clair { display: none !important; }

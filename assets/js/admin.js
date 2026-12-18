@@ -88,7 +88,9 @@ formulaireStructure?.addEventListener('submit', async (e) => {
   };
   const reponse = await window.appelApi(`api/admin/structure.php${id ? `?id=${id}` : ''}`, { methode: id ? 'PUT' : 'POST', donnees });
   window.afficherErreurs(formulaireStructure, reponse);
-  if (reponse.ok) window.location.href = `${BASE_ADMIN}admin/structures.php?id=${reponse.data.id}&enregistre=1#formulaire-structure`;
+  // Pas de « # » dans l'adresse : à la deuxième sauvegarde elle serait identique à l'actuelle et le navigateur
+  // ne rechargerait pas la page, donc le tableau resterait périmé. Le focus sur le titre suffit à y ramener la vue.
+  if (reponse.ok) window.location.href = `${BASE_ADMIN}admin/structures.php?id=${reponse.data.id}&enregistre=1`;
 });
 if (new URLSearchParams(window.location.search).has('enregistre')) {
   window.annoncer('Fiche enregistrée.');

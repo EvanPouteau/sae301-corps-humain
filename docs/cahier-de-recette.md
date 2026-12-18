@@ -109,7 +109,7 @@ Les 14 règles de gestion du rendu (profil par défaut, cases du glossaire, note
 | R02 | Fiche d'une structure sur téléphone | La fiche s'ouvre en panneau du bas et prend le focus | OK |
 | R03 | Administration sur téléphone | Les tableaux passent en cartes | OK |
 | R04 | Parcours guidé sur téléphone | Les boutons ne débordent pas | OK |
-| R05 | Fenêtre de 1024 px | La page reste utilisable | OK avec réserve : la colonne du corps 3D est étroite (voir A12) |
+| R05 | Fenêtre de 1024 px | La page reste utilisable, sans commande qui en recouvre une autre | OK (après correction A12) |
 | R06 | Thème clair et sombre | Lisibilité et contrastes conservés | OK |
 
 ### 2.5 Tests d'accessibilité
@@ -121,7 +121,7 @@ Les 14 règles de gestion du rendu (profil par défaut, cases du glossaire, note
 | AC03 | Contrastes de texte (seuils WCAG AA 4,5 et 3), thèmes sombre et clair | Aucun texte sous le seuil | OK |
 | AC04 | Navigation au clavier : lien d'évitement, ordre de tabulation, focus visible | Focus visible partout (contour de 3 px) ; toutes les actions possibles au clavier (glossaire, flèches du parcours, Échap ferme la fiche) | OK |
 | AC05 | `prefers-reduced-motion` | Les animations sont réduites | OK |
-| AC06 | Cibles tactiles minimales | ≥ 24 px (WCAG 2.2) | OK avec 2 réserves mineures (A13) |
+| AC06 | Cibles tactiles minimales | ≥ 24 px (WCAG 2.2) | OK (après correction A13) |
 | AC07 | Lecteur d'écran réel (NVDA, VoiceOver) | Lecture cohérente | Non testé (arbre d'accessibilité et annonces `aria-live` vérifiés seulement) |
 
 ### 2.6 Tests de performance
@@ -176,13 +176,13 @@ Détail complet dans `docs/audit-performance.md`.
 | A7 | Conflits de fusion : PR de la branche `evan` vers `dev`, puis `dev` vers `main` (ancienne PR annulée sur `main`) | Moyenne | Revue GitHub | Résolution en gardant la version de `dev` (stratégie `ours`) | Corrigée |
 | A8 | `public/carnet.php` : le bloc « Mon compte » était placé après le pied de page, qui s'affichait donc en haut de la section | Moyenne | Test en ligne (capture) | `require footer.php` déplacé à la fin du fichier | Corrigée dans le dépôt (à renvoyer en ligne et à revérifier : F16) |
 | A9 | Mise en ligne : `base_url` contenant l'adresse complète du site et `env` à `dev` : CSS absent et erreur « Jeton de sécurité absent ou expiré » (cookie de session non renvoyé) | Majeure | Test en ligne | `config.php` du serveur : `base_url` vide, `env` à `prod` | Corrigée |
-| A10 | Tableau de l'administration non mis à jour après une deuxième sauvegarde sans recharger la page | Mineure | Test admin | Recharger la page ; correction possible dans `admin.js` | Ouverte (connue) |
-| A11 | Sur téléphone, les boutons de zoom se chevauchent légèrement avec la pastille des préférences | Mineure | R01 | À ajuster dans `visite.css` | Ouverte |
-| A12 | À 1024 px, la colonne du corps 3D est étroite | Mineure | R05 | Revoir la grille entre 861 et 1100 px | Ouverte |
-| A13 | Cibles tactiles : lien du logo sur mobile (20 × 32 px), champ de recherche du glossaire (26 px de haut) | Mineure | AC06 | Ajouter du `padding` | Ouverte |
-| A14 | Police `Inter-latin.woff2` de 344 Ko, et calque Muscles de 2,7 Mo chargé par défaut dans la visite | Mineure | P01, P02 | Alléger la police ; afficher le squelette par défaut | Ouverte (amélioration) |
+| A10 | Tableau de l'administration non mis à jour après une deuxième sauvegarde (l'adresse de redirection, avec un `#`, était identique à l'adresse actuelle : pas de rechargement) | Mineure | Test admin | `admin.js` : redirection sans `#` ; le focus sur le titre ramène la vue au formulaire. Testé : deux sauvegardes de suite, le tableau est à jour | Corrigée |
+| A11 | Sur téléphone, les boutons de zoom se chevauchent légèrement avec la pastille des préférences | Mineure | R01 | `visite.css` : boutons de zoom remontés au-dessus de la pastille. Testé à 375 px : aucun chevauchement | Corrigée |
+| A12 | À 1024 px, la colonne du corps 3D est étroite (232 px) et les commandes se recouvrent | Mineure | R05 | `visite.css` : colonnes latérales réduites (250 et 300 px) et commandes du corps disposées comme sur téléphone entre 861 et 1180 px. Testé à 1024 px : scène de 386 px, aucun chevauchement | Corrigée |
+| A13 | Cible tactile : lien du logo sur mobile (20 × 32 px). Le « champ de recherche » de 26 px signalé en même temps était en fait l'étiquette du champ, pas le champ (52 px) : fausse alerte | Mineure | AC06 | `base.css` : lien du logo d'au moins 44 × 44 px. Testé à 375 px : 44 × 44 | Corrigée |
+| A14 | Police `Inter-latin.woff2` de 344 Ko, et calque Muscles de 2,7 Mo chargé par défaut dans la visite | Mineure | P01, P02 | Police réduite à 30 Ko (latin, graisses 400 à 700). Calque Squelette (0,9 Mo) affiché par défaut. Testé : les deux fichiers de calque chargés sont la peau et le squelette, pas de muscles | Corrigée (à mesurer de nouveau avec PageSpeed après mise en ligne) |
 
-Bilan : 14 anomalies, dont 9 corrigées (toutes les bloquantes et majeures) et 5 mineures ouvertes, sans effet sur les fonctions principales.
+Bilan : 14 anomalies, **toutes corrigées**. Restent à faire : renvoyer les fichiers corrigés en ligne, refaire le test F16 (A8) et mesurer de nouveau la page Visite avec PageSpeed (A14).
 
 ---
 
@@ -221,9 +221,9 @@ Version testée : branche `main` (version de développement) et version de produ
 Réserves :
 1. Renvoyer `public/carnet.php` corrigé en ligne et refaire le test F16 (anomalie A8).
 2. Vérifier que `config.php` de production a bien `env` à `prod` et que le mot de passe de la base a été changé (S09).
-3. Les anomalies mineures A10 à A14 restent ouvertes ; elles n'empêchent aucune fonction.
+3. Les corrections A10 à A14 (anomalies mineures) sont faites dans le dépôt : elles doivent aussi être renvoyées en ligne.
 
-Une fois ces deux premières réserves levées, la décision devient **accepté**.
+Une fois ces réserves levées, la décision devient **accepté**.
 
 | Décision | Cocher |
 |---|---|

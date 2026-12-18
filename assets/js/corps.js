@@ -99,7 +99,7 @@ async function demarrer() {
     calques: CALQUES_SITE,
     modele: MODELES[prefs.corps] ? prefs.corps : 'homme',
     cheminModeles: `${BASE}assets/3d/modeles/`,
-    calquesVisibles: calquesVisibles.length ? calquesVisibles : ['muscles'],
+    calquesVisibles: calquesVisibles.length ? calquesVisibles : ['squelette'],
   });
   corps.addEventListener('erreur', () => afficherMessageCorps('Le modèle 3D n\'a pas pu être chargé. Rechargez la page ou réessayez plus tard.'));
   corps.addEventListener('modele', (e) => afficherCredits(e.detail));
