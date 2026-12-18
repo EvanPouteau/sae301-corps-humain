@@ -15,3 +15,8 @@ Pour l'ajouter :
    src: local("Inter"), local("Inter Variable"), url("../fonts/Inter-latin.woff2") format("woff2");
    (tant que le fichier manque, l'adresse n'est pas déclarée : aucune requête en erreur 404).
 COMMIT-FIN J1-JU2
+
+Version allégée (éco-conception) : le fichier actuel est un sous-ensemble d'Inter variable, d'environ
+30 Ko au lieu de 350 Ko. Il garde le latin (accents, « œ », guillemets, tirets, €), les caractères utilisés
+par le site, les graisses 400 à 700 et une taille optique fixe de 14. Pour le refaire avec fontTools :
+pyftsubset puis fontTools.varLib.instancer (opsz=14, wght=400:700), sortie en WOFF2.

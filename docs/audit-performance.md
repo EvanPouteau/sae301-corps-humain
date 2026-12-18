@@ -95,10 +95,10 @@ Non testé : les pages réservées aux comptes connectés (carnet, création de 
 
 | # | Action | Gain attendu | Priorité |
 |---|---|---|---|
-| 1 | Afficher le squelette (0,9 Mo) par défaut au lieu des muscles (2,7 Mo) | environ 2 Mo en moins au premier chargement, TBT réduit | moyenne (choix de contenu) |
-| 2 | Alléger la police `Inter-latin.woff2` (344 Ko) en ne gardant que les graisses utilisées | 200 à 250 Ko sur chaque page | moyenne |
+| 1 | Afficher le squelette (0,9 Mo) par défaut au lieu des muscles (2,7 Mo) | environ 2 Mo en moins au premier chargement, TBT réduit | **Fait** (à mesurer de nouveau après mise en ligne) |
+| 2 | Alléger la police `Inter-latin.woff2` (344 Ko) en ne gardant que les graisses utilisées | 200 à 250 Ko sur chaque page | **Fait** : 30 Ko (latin, graisses 400 à 700) |
 | 3 | Minifier les fichiers de `assets/3d/lib/addons` | environ 12 Ko de JavaScript | faible |
-| 4 | Agrandir la zone cliquable du logo mobile (`padding`) | conformité WCAG 2.2 (24 px) | faible |
+| 4 | Agrandir la zone cliquable du logo mobile (`padding`) | conformité WCAG 2.2 (24 px) | **Fait** : 44 × 44 px |
 | 5 | Ajouter `<meta name="theme-color">` | confort sur mobile | faible |
 | 6 | Durcissements avancés : CSP, HSTS, COOP | score de sécurité avancé (hors notation Lighthouse) | facultatif |
 

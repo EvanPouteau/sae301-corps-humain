@@ -272,6 +272,22 @@
 .propose .bouton { width: 100%; margin-top: 10px; }
 /* COMMIT-FIN J3-SE7 */
 /* COMMIT-DEBUT J4-SE8 · Visite sur mobile (390 px) : corps au centre, calques en bandeau, fiche en panneau du bas */
+/* Tablette et petit ordinateur (861 à 1180 px) : colonnes latérales plus étroites pour garder la place au corps. */
+@media (min-width: 861px) and (max-width: 1180px) {
+  .visite { gap: 16px; grid-template-columns: 250px minmax(0, 1fr) 300px; }
+  .panneau { padding: 24px 16px; }
+  /* La scène est alors aussi étroite qu'un téléphone : on reprend la disposition des commandes du mobile
+     (calques en bandeau, vues et zoom sur les côtés) pour qu'elles ne se recouvrent pas. */
+  .visite__calques { top: 12px; left: 12px; right: 12px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+  .calque-carte { flex: 0 0 auto; padding: 4px 10px 4px 6px; font-size: 16px; }
+  .calque-carte .pastille { width: 30px; height: 30px; }
+  .visite__vues { top: 72px; right: 12px; }
+  .visite__modele { top: auto; bottom: 64px; right: auto; left: 12px; }
+  .visite__modele legend { display: none; }
+  .visite__zoom { right: 12px; bottom: 76px; top: auto; gap: 8px; }
+  .visite__rappel { left: 12px; bottom: 12px; padding: 4px 14px; font-size: 15px; }
+  .visite__credits { display: none; }
+}
 @media (max-width: 860px) {
   /* Une colonne : le corps d'abord (maquette M2), puis le glossaire, puis le parcours proposé. */
   .visite {
@@ -302,7 +318,8 @@
   .visite__vues { top: 72px; right: 12px; }
   .visite__modele { top: auto; bottom: 64px; right: auto; left: 12px; }
   .visite__modele legend { display: none; }
-  .visite__zoom { right: 12px; bottom: 12px; top: auto; gap: 8px; }
+  /* Les boutons de zoom passent au-dessus de la pastille « profil · niveau » : plus de chevauchement. */
+  .visite__zoom { right: 12px; bottom: 76px; top: auto; gap: 8px; }
   .visite__rappel { left: 12px; bottom: 12px; padding: 4px 14px; font-size: 15px; }
   .visite__credits { display: none; }
 
