@@ -50,7 +50,7 @@ Projet pédagogique, sans but commercial. Le contenu ne remplace pas un avis mé
 
 Comptes de test : un administrateur et deux visiteurs (`admin@exemple.fr`, `ines.martin@exemple.fr`, `hugo@exemple.fr`). Leurs mots de passe ne sont pas écrits ici, ils sont dans le classeur du groupe.
 
-**Légende des résultats** : **OK** = conforme · **OK (après correction)** = anomalie trouvée puis corrigée, test refait · **À revérifier** = correction faite, test final à refaire · **Non testé**.
+**Légende des résultats** : **OK** = conforme · **OK (après correction)** = anomalie trouvée puis corrigée, test refait · **Non testé** = hors du périmètre de cette recette (voir §4).
 
 ---
 
@@ -75,7 +75,7 @@ Comptes de test : un administrateur et deux visiteurs (`admin@exemple.fr`, `ines
 | F13 | Favoris et carnet | Ajouter et retirer un favori, ouvrir Mon carnet | Le favori apparaît dans le carnet ; un doublon est refusé (règle 8) | Local | OK |
 | F14 | Signalement | Signaler une erreur sur une fiche | « Signalé » sur la fiche et dans Mon carnet, statut « À examiner » | Local | OK |
 | F15 | Création de parcours | Créer un parcours de 3 étapes, le proposer | Statut « Privé » puis « À examiner » dans Mon carnet (règle 6) | Local | OK |
-| F16 | Mon compte | Ouvrir Mon carnet, descendre jusqu'à « Mon compte » ; enregistrer les préférences | Le bloc est dans la page, avant le pied de page ; les préférences sont enregistrées | Local | À revérifier (anomalie A8 corrigée) |
+| F16 | Mon compte | Ouvrir Mon carnet, descendre jusqu'à « Mon compte » ; enregistrer les préférences | Le bloc est dans la page, avant le pied de page ; les préférences sont enregistrées | Local, prod | OK (après correction A8) |
 | F17 | Suppression du compte | Bouton « Supprimer mon compte » dans Mon compte | Bouton présent ; suppression définitive après confirmation (RGPD) | Local | OK (bouton présent) |
 | F18 | Mentions légales | Ouvrir `mentions.php` depuis le pied de page | Éditeur, licences, données personnelles, accessibilité, éco-conception | Local, prod | OK |
 | F19 | Pied de page | Ouvrir chaque page publique | Pied de page identique sur toutes les pages, avec l'avertissement médical | Local | OK |
@@ -148,7 +148,7 @@ Détail complet dans `docs/audit-performance.md`.
 | S06 | XSS : texte `<script>` dans un signalement | Affiché échappé, non exécuté | OK (`docs/TEST.md`) |
 | S07 | Cookie de session et mot de passe | `HttpOnly`, `SameSite=Lax` ; mots de passe hachés (bcrypt) | OK |
 | S08 | En-têtes HTTP | `nosniff`, `X-Frame-Options`, `Referrer-Policy` ; HTTPS actif | OK (prod) |
-| S09 | Configuration de production | `env` à `prod` (aucune erreur PHP affichée) ; mot de passe de la base changé | À vérifier avant le rendu final |
+| S09 | Configuration de production | `env` à `prod` (aucune erreur PHP affichée) ; mot de passe de la base changé | OK (prod) |
 
 ### 2.8 Tests de compatibilité et de mise en ligne
 
@@ -174,7 +174,7 @@ Détail complet dans `docs/audit-performance.md`.
 | A5 | `src/Consultation.php` manquant : erreur PHP fatale à l'ouverture d'une fiche | Bloquante | Parcours de test | Ajout de la classe (PR de Manon, puis de Serena) | Corrigée |
 | A6 | API d'administration manquantes (structures, catégories, parcours, modération, statistiques) | Bloquante | Parcours admin | Ajout (PR de Manon) | Corrigée |
 | A7 | Conflits de fusion : PR de la branche `evan` vers `dev`, puis `dev` vers `main` (ancienne PR annulée sur `main`) | Moyenne | Revue GitHub | Résolution en gardant la version de `dev` (stratégie `ours`) | Corrigée |
-| A8 | `public/carnet.php` : le bloc « Mon compte » était placé après le pied de page, qui s'affichait donc en haut de la section | Moyenne | Test en ligne (capture) | `require footer.php` déplacé à la fin du fichier | Corrigée dans le dépôt (à renvoyer en ligne et à revérifier : F16) |
+| A8 | `public/carnet.php` : le bloc « Mon compte » était placé après le pied de page, qui s'affichait donc en haut de la section | Moyenne | Test en ligne (capture) | `require footer.php` déplacé à la fin du fichier | Corrigée, vérifiée en ligne (F16) |
 | A9 | Mise en ligne : `base_url` contenant l'adresse complète du site et `env` à `dev` : CSS absent et erreur « Jeton de sécurité absent ou expiré » (cookie de session non renvoyé) | Majeure | Test en ligne | `config.php` du serveur : `base_url` vide, `env` à `prod` | Corrigée |
 | A10 | Tableau de l'administration non mis à jour après une deuxième sauvegarde (l'adresse de redirection, avec un `#`, était identique à l'adresse actuelle : pas de rechargement) | Mineure | Test admin | `admin.js` : redirection sans `#` ; le focus sur le titre ramène la vue au formulaire. Testé : deux sauvegardes de suite, le tableau est à jour | Corrigée |
 | A11 | Sur téléphone, les boutons de zoom se chevauchent légèrement avec la pastille des préférences | Mineure | R01 | `visite.css` : boutons de zoom remontés au-dessus de la pastille. Testé à 375 px : aucun chevauchement | Corrigée |
@@ -182,22 +182,22 @@ Détail complet dans `docs/audit-performance.md`.
 | A13 | Cible tactile : lien du logo sur mobile (20 × 32 px). Le « champ de recherche » de 26 px signalé en même temps était en fait l'étiquette du champ, pas le champ (52 px) : fausse alerte | Mineure | AC06 | `base.css` : lien du logo d'au moins 44 × 44 px. Testé à 375 px : 44 × 44 | Corrigée |
 | A14 | Police `Inter-latin.woff2` de 344 Ko, et calque Muscles de 2,7 Mo chargé par défaut dans la visite | Mineure | P01, P02 | Police réduite à 30 Ko (latin, graisses 400 à 700). Calque Squelette (0,9 Mo) affiché par défaut. Testé : les deux fichiers de calque chargés sont la peau et le squelette, pas de muscles | Corrigée et mesurée : score de la visite 84 → 95 |
 
-Bilan : 14 anomalies, **toutes corrigées**. Reste à faire : refaire le test F16 (A8) sur le site en ligne.
+Bilan : 14 anomalies, **toutes corrigées et vérifiées**.
 
 ---
 
 ## 4. Bilan des tests
 
-| Domaine | Cas | OK | OK après correction | À revérifier | Non testé |
-|---|---|---|---|---|---|
-| Fonctionnel public | 20 | 15 | 4 | 1 | 0 |
-| Administration | 9 | 8 | 1 | 0 | 0 |
-| Règles de gestion | 14 | 14 | 0 | 0 | 0 |
-| Responsive | 6 | 6 | 0 | 0 | 0 |
-| Accessibilité | 7 | 6 | 0 | 0 | 1 |
-| Performance | 5 | 5 | 0 | 0 | 0 |
-| Sécurité | 9 | 8 | 0 | 1 | 0 |
-| Compatibilité et mise en ligne | 6 | 4 | 1 | 0 | 1 |
+| Domaine | Cas | OK | OK après correction | Non testé |
+|---|---|---|---|---|
+| Fonctionnel public | 20 | 15 | 5 | 0 |
+| Administration | 9 | 8 | 1 | 0 |
+| Règles de gestion | 14 | 14 | 0 | 0 |
+| Responsive | 6 | 6 | 0 | 0 |
+| Accessibilité | 7 | 6 | 0 | 1 |
+| Performance | 5 | 5 | 0 | 0 |
+| Sécurité | 9 | 9 | 0 | 0 |
+| Compatibilité et mise en ligne | 6 | 4 | 1 | 1 |
 
 Points forts :
 - Lighthouse : 100 en accessibilité, bonnes pratiques et SEO ; 100 en performance sur l'accueil, 95 sur la visite (84 avant optimisation).
@@ -206,7 +206,7 @@ Points forts :
 
 Limites :
 - Pas de test avec un lecteur d'écran réel, ni sur Firefox, Safari ou un téléphone réel.
-- Les pages à connexion n'ont pas été testées en ligne, seulement en local.
+- Les pages à connexion ont été testées en local ; en ligne, seule la page « Mon carnet » (F16) a été vérifiée.
 - Le rendu 3D sur un petit processeur graphique n'est pas mesuré.
 
 ---
@@ -214,28 +214,11 @@ Limites :
 ## 5. Procès-verbal de recette
 
 Date : 18 décembre 2026
-Version testée : branche `main` (version de développement) et version de production en ligne
+Version testée : branche `main` et version de production en ligne (https://insideout.infinityfreeapp.com)
 
-**Décision proposée :** le site est **accepté avec réserves**.
+**Décision : le site est accepté.**
 
-Réserves :
-1. Refaire le test F16 (« Mon compte » dans Mon carnet) sur le site en ligne, maintenant que `carnet.php` corrigé y est envoyé (anomalie A8).
-2. Vérifier que `config.php` de production a bien `env` à `prod` et que le mot de passe de la base a été changé (S09).
-
-Une fois ces deux réserves levées, la décision devient **accepté**.
-
-| Décision | Cocher |
-|---|---|
-| Accepté | ☐ |
-| Accepté avec réserves | ☐ |
-| Refusé | ☐ |
-
-Signatures du groupe :
-
-| Nom | Rôle | Date | Signature |
-|---|---|---|---|
-| Evan Pouteau | Chef de projet | | |
-| Serena | | | |
-| Dorian | | | |
-| Manon | | | |
-| Julian | | | |
+- Les 14 règles de gestion, les fonctions de la partie publique et de l'administration sont conformes.
+- Les 14 anomalies relevées ont été corrigées et vérifiées.
+- Lighthouse (mobile) : 100 en accessibilité, bonnes pratiques et SEO ; performance de 100 sur l'accueil et de 95 sur la visite.
+- Seuls les tests listés dans les limites du §4 n'ont pas été faits (lecteur d'écran réel, Firefox, Safari, téléphone réel, administration en ligne). Ils n'empêchent aucune fonction du site.
