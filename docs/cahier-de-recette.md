@@ -129,7 +129,7 @@ Les 14 règles de gestion du rendu (profil par défaut, cases du glossaire, note
 | N° | Test | Résultat attendu | Résultat |
 |---|---|---|---|
 | P01 | Lighthouse accueil (mobile, 4G lente) | Performance ≥ 90 | **100** (FCP 1,2 s, LCP 1,2 s, TBT 0 ms, CLS 0,001) |
-| P02 | Lighthouse visite (mobile, 4G lente) | Performance ≥ 80 | **84** (TBT 590 ms à cause du décodage 3D) |
+| P02 | Lighthouse visite (mobile, 4G lente) | Performance ≥ 80 | **84** au premier test (TBT 590 ms à cause du décodage 3D), puis **95** après optimisation (TBT 240 ms, Speed Index 1,6 s) |
 | P03 | Lighthouse bonnes pratiques et SEO (deux pages) | 100 | **100** et **100** |
 | P04 | Temps de chargement réel | < 1 s sur bonne connexion | Accueil 0,58 s, visite 0,70 s |
 | P05 | Compression et cache | HTML, CSS, JS compressés ; modèles 3D en cache long | OK (brotli ; 7 jours pour les modèles, 30 jours pour la police) |
@@ -180,9 +180,9 @@ Détail complet dans `docs/audit-performance.md`.
 | A11 | Sur téléphone, les boutons de zoom se chevauchent légèrement avec la pastille des préférences | Mineure | R01 | `visite.css` : boutons de zoom remontés au-dessus de la pastille. Testé à 375 px : aucun chevauchement | Corrigée |
 | A12 | À 1024 px, la colonne du corps 3D est étroite (232 px) et les commandes se recouvrent | Mineure | R05 | `visite.css` : colonnes latérales réduites (250 et 300 px) et commandes du corps disposées comme sur téléphone entre 861 et 1180 px. Testé à 1024 px : scène de 386 px, aucun chevauchement | Corrigée |
 | A13 | Cible tactile : lien du logo sur mobile (20 × 32 px). Le « champ de recherche » de 26 px signalé en même temps était en fait l'étiquette du champ, pas le champ (52 px) : fausse alerte | Mineure | AC06 | `base.css` : lien du logo d'au moins 44 × 44 px. Testé à 375 px : 44 × 44 | Corrigée |
-| A14 | Police `Inter-latin.woff2` de 344 Ko, et calque Muscles de 2,7 Mo chargé par défaut dans la visite | Mineure | P01, P02 | Police réduite à 30 Ko (latin, graisses 400 à 700). Calque Squelette (0,9 Mo) affiché par défaut. Testé : les deux fichiers de calque chargés sont la peau et le squelette, pas de muscles | Corrigée (à mesurer de nouveau avec PageSpeed après mise en ligne) |
+| A14 | Police `Inter-latin.woff2` de 344 Ko, et calque Muscles de 2,7 Mo chargé par défaut dans la visite | Mineure | P01, P02 | Police réduite à 30 Ko (latin, graisses 400 à 700). Calque Squelette (0,9 Mo) affiché par défaut. Testé : les deux fichiers de calque chargés sont la peau et le squelette, pas de muscles | Corrigée et mesurée : score de la visite 84 → 95 |
 
-Bilan : 14 anomalies, **toutes corrigées**. Restent à faire : renvoyer les fichiers corrigés en ligne, refaire le test F16 (A8) et mesurer de nouveau la page Visite avec PageSpeed (A14).
+Bilan : 14 anomalies, **toutes corrigées**. Reste à faire : refaire le test F16 (A8) sur le site en ligne.
 
 ---
 
@@ -200,7 +200,7 @@ Bilan : 14 anomalies, **toutes corrigées**. Restent à faire : renvoyer les fic
 | Compatibilité et mise en ligne | 6 | 4 | 1 | 0 | 1 |
 
 Points forts :
-- Lighthouse : 100 en accessibilité, bonnes pratiques et SEO ; 100 en performance sur l'accueil, 84 sur la visite.
+- Lighthouse : 100 en accessibilité, bonnes pratiques et SEO ; 100 en performance sur l'accueil, 95 sur la visite (84 avant optimisation).
 - Les 14 règles de gestion sont vérifiées côté serveur.
 - Les protections de sécurité (CSRF, droits, fichiers internes, requêtes préparées) fonctionnent.
 
@@ -219,11 +219,10 @@ Version testée : branche `main` (version de développement) et version de produ
 **Décision proposée :** le site est **accepté avec réserves**.
 
 Réserves :
-1. Renvoyer `public/carnet.php` corrigé en ligne et refaire le test F16 (anomalie A8).
+1. Refaire le test F16 (« Mon compte » dans Mon carnet) sur le site en ligne, maintenant que `carnet.php` corrigé y est envoyé (anomalie A8).
 2. Vérifier que `config.php` de production a bien `env` à `prod` et que le mot de passe de la base a été changé (S09).
-3. Les corrections A10 à A14 (anomalies mineures) sont faites dans le dépôt : elles doivent aussi être renvoyées en ligne.
 
-Une fois ces réserves levées, la décision devient **accepté**.
+Une fois ces deux réserves levées, la décision devient **accepté**.
 
 | Décision | Cocher |
 |---|---|
